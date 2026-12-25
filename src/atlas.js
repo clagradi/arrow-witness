@@ -1,3 +1,5 @@
+import {fieldPlans} from './tabletop.js';
+
 // The venue plan is drawn in local pier coordinates, then projected into the field sheet.
 const xy=([u,v,z=0])=>[+(401+43*(u-v)).toFixed(2),+(48+23.5*(u+v)-z).toFixed(2)];
 const mark=(a,c)=>'<polygon points="'+a.map(t=>xy(t).join(',')).join(' ')+'" fill="'+c+'"/>';
@@ -70,27 +72,63 @@ function coords(plan,pier){
   const pts=sorted.map(({id},i)=>{const a=i/Math.max(1,sorted.length)*Math.PI*2-Math.PI;return [id,[460+349*Math.cos(a),268+188*Math.sin(a)]]});
   return Object.fromEntries([...pts,[plan.goal,[460,268]]]);
 }
+// Keep the printed board and its onscreen trace aligned. A custom survey
+// can use the same labels, but only the exact physical plan uses this layout.
+const studioKey=JSON.stringify(fieldPlans()[0].survey.plan);
+const studioPins={A:[161,243],B:[402,243],C:[402,409],G:[759,243]};
+const studioBends={Bstraight:[[402,94],[759,94]],Cleft:[[161,409]]};
+function studioLayer(){
+  const labels=[
+    [280,284,'12 m'],[580,215,'24 m · level'],[456,339,'6 m'],[280,388,'10 m'],
+    [580,66,'8 m · stairs']
+  ];
+  return '<g id="studioBoard" aria-hidden="true">'+
+    '<defs><pattern id="grid" width="23" height="23" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#bed0c9"/></pattern></defs>'+
+    '<rect width="920" height="536" fill="#e6efeb"/><rect width="920" height="536" fill="url(#grid)"/>'+
+    '<path d="M161 243H759 M402 243V409H161V243 M402 243V94H759V243" fill="none" stroke="#bfd3cc" stroke-width="31" stroke-linejoin="round"/>'+
+    '<path d="M161 243H759 M402 243V409H161V243 M402 243V94H759V243" fill="none" stroke="#fcfdf8" stroke-width="26" stroke-linejoin="round"/>'+
+    '<path d="M161 243H759 M402 243V409H161V243" fill="none" stroke="#a1b3ac" stroke-width="3"/>'+
+    '<path d="M402 243V94H759V243" fill="none" stroke="#987558" stroke-width="3" stroke-dasharray="6 6"/>'+
+    Array.from({length:11},(_,i)=>'<path d="M'+(540+i*8)+' 82v24" stroke="#ac8b65" stroke-width="3"/>').join('')+
+    labels.map(([x,y,label])=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" fill="#385450" font-weight="570" font-size="18">'+label+'</text>').join('')+
+    '</g>';
+}
+
+// Parallel approaches to the same destination must remain distinguishable.
+// The stop symbol is drawn on the exact branch selected by the observation.
+function linkBetween(plan,loc,from,dir,to){
+  const [x,y]=loc[from],[u,v]=loc[to];
+  if(from===to)return [[x-26,y+42],[x+26,y+42],[x,y]];
+  const edges=plan.nodes.find(n=>n.id===from).edges;
+  const parallel=Object.keys(edges).filter(d=>edges[d].to===to).sort();
+  if(parallel.length<=1)return [loc[to]];
+  const scale=46*(parallel.indexOf(dir)-(parallel.length-1)/2)/Math.hypot(u-x,v-y);
+  return [[(x+u)/2-(v-y)*scale,(y+v)/2+(u-x)*scale],[u,v]];
+}
 export function atlas(plan,pier,route,selected) {
-  const loc=coords(plan,pier);
-  let s=pier?pierLayer(plan):'<rect width="920" height="536" fill="#e2ece9"/>';
-  if(!pier){
-    for(const n of plan.nodes)for(const e of Object.values(n.edges)){
-      s+='<path d="M'+loc[n.id].join(' ')+'L'+loc[e.to].join(' ')+'" stroke="#b1c6c1" stroke-width="3"/>';
+  const studio=!pier&&JSON.stringify(plan)===studioKey;
+  const loc=studio?studioPins:coords(plan,pier);
+  let s=pier?pierLayer(plan):studio?studioLayer():'<rect width="920" height="536" fill="#e2ece9"/>';
+  if(!pier&&!studio){
+    for(const n of plan.nodes)for(const [dir,e] of Object.entries(n.edges)){
+      const points=[loc[n.id],...linkBetween(plan,loc,n.id,dir,e.to)];
+      s+='<path d="M'+points.map(pt=>pt.join(' ')).join('L')+'" fill="none" stroke-width="3" '+
+        (e.stairs?'stroke="#9e7555" stroke-dasharray="5 6"':'stroke="#adc5be"')+'/>';
     }
   }
   const line=route.path.flatMap((id,i)=>{
     if(!i)return [loc[id]];
-    const last=route.path[i-1];
-    if(!pier&&last===id){const [x,y]=loc[id];return [[x-26,y+42],[x+26,y+42],[x,y]];}
-    return pier?ribbon(last,route.arrows[i-1],id).slice(1).map(xy):[loc[id]];
+    const last=route.path[i-1],dir=route.arrows[i-1];
+    if(studio)return [...(studioBends[last+dir]??[]),loc[id]];
+    return pier?ribbon(last,dir,id).slice(1).map(xy):linkBetween(plan,loc,last,dir,id);
   });
   const ink=route.ok?'#14715b':'#d13d1d';
   // The graph retains the blocked edge for diagnosis. A visitor stops before its treads.
   let stairMark='';
   if(route.reason==='blocked-stairs'&&line.length>1){
-    const tail=pier?line.splice(-2):[line.pop()];
+    const tail=pier||studio?line.splice(-2):[line.pop()];
     const [sx,sy]=line.at(-1),[ex,ey]=tail[0];
-    const cut=pier ? .29 : .52;
+    const cut=pier ? .29 : studio ? .303 : .52;
     const stop=[sx+cut*(ex-sx),sy+cut*(ey-sy)];
     line.push(stop);
     const onward='M'+[stop,...tail].map(pt=>pt.join(' ')).join('L');
@@ -112,17 +150,20 @@ export function atlas(plan,pier,route,selected) {
     const visited=(route.reason==='blocked-stairs'?route.path.slice(0,-1):route.path).includes(n.id),code=String(n.id);
     const color=goal?'#166849':active?'#172d33':visited?ink:'#5d706f';
     const width=Math.max(37,Math.min(126,16+code.length*11));
-    const label=goal?'Main Hall':n.id==='F'?'South gate':n.id==='A'?'West gate':active?n.label:'';
-    const reveal=pier&&label;
+    const label=studio?n.label:goal?'Main Hall':n.id==='F'?'South gate':n.id==='A'?'West gate':active?n.label:'';
+    const reveal=(pier||studio)&&label;
     const tagW=label.length*8.15+24;
     s+='<g '+(goal?'':'class="pin" data-select="'+escape(n.id)+'" role="button" tabindex="0" aria-label="'+escape(n.id)+' '+escape(n.label)+' — inspect sign" aria-pressed="'+active+'"')+' transform="translate('+x+' '+y+')">';
     if(active||n.id===repeat)s+='<circle r="26" fill="'+(active?'#fadc5e':'#fdb49b')+'" opacity=".65"/>';
     s+='<rect class="target" x="'+(-width/2)+'" y="-18.5" width="'+width+'" height="37" rx="18.5" fill="'+color+'" stroke="'+(active?'#ffdc45':'white')+'" stroke-width="'+(active?5:3)+'"/>';
     s+='<text x="0" y="6.4" text-anchor="middle" fill="#fff" font-size="18" font-weight="760"'+(code.length>7?' textLength="'+(width-16)+'" lengthAdjust="spacingAndGlyphs"':'')+'>'+escape(code)+' </text>';
     if(reveal){
-      const offset=n.id==='D'?-62:goal?-98:31;
+      const offset=studio?(n.id==='A'?-66:n.id==='B'?-65:32):n.id==='D'?-62:goal?-98:31;
+      const shift=studio&&n.id==='B'?-100:0;
+      s+='<g transform="translate('+shift+' 0)">';
       s+='<rect x="'+(-tagW/2)+'" y="'+offset+'" width="'+tagW+'" height="28" rx="4" fill="'+(goal?'#166849':'#fffef8')+'"/><text y="'+(offset+19)+'" text-anchor="middle" fill="'+(goal?'#fff':'#203437')+'" font-size="16" font-weight="660">'+escape(label)+'</text>';
-      if(goal)s+='<path d="M0 -70v48" stroke="#166849" stroke-width="2"/>';
+      s+='</g>';
+      if(goal&&!studio)s+='<path d="M0 -70v48" stroke="#166849" stroke-width="2"/>';
     }
     s+='</g>';
   }
