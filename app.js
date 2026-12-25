@@ -1,6 +1,7 @@
 import {audit,solve} from './src/graph.js';
 import {directions,words,reasons,scenarios,pier,unpack,fileLimit,asText,candidateLabel,eventReport} from './src/field.js';
 import {atlas} from './src/atlas.js';
+import {fieldPlans,CARDS} from './src/tabletop.js';
 import {mountDesigner} from './src/designer.js';
 import {rechecks} from './src/recheck.js';
 import {compress,specimen} from './src/board.js';
@@ -17,6 +18,9 @@ const pill=r=>'<span class="status '+(r.ok?'good':'')+'">'+icon(r.ok?'circle-che
 const link='https://github.com/clagradi/arrow-witness';
 const local=['127.0.0.1','localhost'].includes(location.hostname);
 let connected=false;
+let studio=null;
+const cardChoices=CARDS.filter(card=>card.id==='B');
+const exerciseValue=()=>studio!==null?'studio-'+(studio+1):caseId===null?'imported':String(caseId);
 let original,survey,caseId,source,solution,selected,routeIndex,preview,notes,events;
 let animationId=0;
 let cancelReading=null;
@@ -49,14 +53,30 @@ function openPanel(heading,html,cleanup=null){
 }
 $('close').onclick=()=>$('dialog').close();
 $('dialog').onclose=()=>{if(!$('dialog').open){closePanel?.();closePanel=null;$('panel').replaceChildren();}};
-function boot(data,n){
+function openStudio(number) {
+  const match=fieldPlans()[number];
+  if(!match)return;
+  boot(match.survey,null,number);
+  inspect(true);
+}
+function boot(data,n,round=null){
+  studio=round;
   original=structuredClone(data);survey=structuredClone(data);caseId=n;events=[];
   notes=new Map(signNodes().map(node=>[node.id,{kind:n===null?'Imported reading':'Illustrated sample',photo:n===null?null:specimen(node.id,survey.readings[node.id]),comment:'',reader:null}]));
-  $('scenario').replaceChildren(...allSamples());
-  if(n===null)$('scenario').append(new Option('Imported plan','imported'));
-  $('scenario').value=n===null?'imported':String(n);
+  if(studio!==null){
+    for(const node of signNodes()){
+      const card=node.id==='B'?cardChoices[studio]:CARDS.find(c=>c.id===node.id);
+      Object.assign(getNote(node.id),{kind:'Studio illustration',photo:specimen(node.id,[card.arrow],survey.target)});
+    }
+  }
+  const drills=document.createElement('optgroup');
+  drills.label='Read without hints';
+  for(const [i,card] of cardChoices.entries())drills.append(new Option('Studio · card '+card.number,'studio-'+(i+1)));
+  $('scenario').replaceChildren(...allSamples(),drills);
+  if(n===null&&studio===null)$('scenario').append(new Option('Imported plan','imported'));
+  $('scenario').value=exerciseValue();
   $('route').replaceChildren(...survey.plan.starts.map((r,i)=>new Option(r.label,String(i))));
-  ui('venue-type',n===null?'Imported venue':'Field exercise / 0'+(n+1));
+  ui('venue-type',studio!==null?'Blind exercise / '+cardChoices[studio].number:n===null?'Imported venue':'Field exercise / 0'+(n+1));
   ui('venue',survey.title);ui('destination',survey.target);
   review(true);
 }
@@ -67,7 +87,7 @@ function review(first=false){
   preview=false;
   if(first){
     routeIndex=Math.max(0,source.routes.findIndex(r=>!r.ok));
-    selected=priorities[0]?.node??proposed()[0]?.node??source.routes[routeIndex].at??signNodes()[0].id;
+    selected=studio!==null?'B':(priorities[0]?.node??proposed()[0]?.node??source.routes[routeIndex].at??signNodes()[0].id);
   }
   $('route').value=String(routeIndex);
   render();
@@ -192,7 +212,11 @@ function paintTable(){
   ui('proof',solution.optimal?'Minimum '+n+' sign change'+(n===1?'':'s')+' · '+solution.explored+' candidate'+(solution.explored===1?'':'s')+' checked':solution.complete?'No sign-only solution':'Check incomplete');
   ui('verification',solution.optimal?'Every plausible arrow must work from every start. Among solutions with the fewest changes, shorter walks win. A proposal changes the simulation only.':solution.complete?'The available paths cannot serve all starts with a single direction per sign. The result applies to this plan only.':explainLimit);
   $('log').hidden=!events.length;
-  $('entries').innerHTML=events.map(item=>'<li>'+esc(item.node)+' · '+esc(candidateLabel(item.from))+' → '+esc(candidateLabel(item.to))+' · '+esc(item.by)+'</li>').join('');
+  $('entries').innerHTML=events.map(item=>{
+    const before=candidateLabel(item.from),after=candidateLabel(item.to);
+    const change=before===after?'Read again · '+after:before+' → '+after;
+    return '<li>'+esc(item.node)+' · '+esc(change)+' · '+esc(item.by)+'</li>';
+  }).join('');
 }
 function render(){paintMap();paintSign();paintTable()}
 function choosePin(e){
@@ -224,11 +248,13 @@ function replace(current,run){
   $('replace').onclick=()=>{$('dialog').close();run()};
 }
 $('scenario').onchange=e=>{
-  const n=Number(e.target.value);
-  e.target.value=caseId===null?'imported':String(caseId);
+  const value=e.target.value,n=Number(value);
+  e.target.value=exerciseValue();
+  const next=cardChoices.findIndex((_,i)=>value==='studio-'+(i+1));
+  if(next>=0)return replace('Change plan',()=>openStudio(next));
   if(Number.isInteger(n)&&n>=0&&n<scenarios.length)replace('Change plan',()=>boot(pier(n),n));
 };
-$('reset').onclick=()=>replace('Reset readings',()=>boot(original,caseId));
+$('reset').onclick=()=>replace('Reset readings',()=>studio===null?boot(original,caseId):openStudio(studio));
 
 function guide(){
   openPanel('Read the sign, then walk the plan',
@@ -236,6 +262,7 @@ function guide(){
   '<ol><li>Pick an approach. Trace the highlighted walk or select a letter to see its sign.</li>'+
   '<li>Test the smallest proposed change across all walks. A corrected diagram is never saved as an observation.</li>'+
   '<li>Inspect a sign, check the arrow in person and save its reading. A second audit runs immediately.</li></ol>'+
+  '<h3>Try a blind reading</h3><p>Choose a Studio card under <strong>Try a field case</strong>. Read its arrow before you see the map. Compare with the earlier observation and decide what to keep.</p>'+
   '<h3>Where the reading comes from</h3><p>The four examples use illustrated signs with known answers. Imported plans can start with empty readings.</p>'+
   '<div class="note"><strong>'+(connected?'Nebius configured on this server':'Manual reading active')+'</strong><p>In the local server edition, NVIDIA Nemotron 3.5 Super VL on Nebius Token Factory reads one image and a destination label. It cannot see your map or proposed change. Approve or correct its draft before the route changes.</p></div>'+
   '<p><a target="_blank" rel="noopener" href="'+link+'#photo-reader">Run the photo reader locally</a>. Never paste a provider key into a public webpage.</p>'+
@@ -246,7 +273,8 @@ function planPanel(){
     '<button id="design" class="accent">Create or edit a plan</button><p class="fine">Start from the current plan or a blank venue. Give each direction a destination, distance and any steps. Add up to 12 approaches and 12 starting walks.</p>'+
     '<h3>Import or export JSON</h3><p>Use an empty array for unreadable signs and include all plausible directions for ambiguous ones.</p>'+
     '<div class="row-buttons"><button id="template" class="outline">'+icon('download')+' Example</button><button id="save-file" class="outline">'+icon('download')+' Current plan</button></div>'+
-    '<input id="plan-file" type="file" accept=".json,application/json" hidden><button class="dark" id="load-plan">'+icon('upload')+' Import plan</button><p class="fine">Only plan data and arrow readings are exported. Photos stay in memory. Your own venue uses a schematic layout.</p><div id="error" role="alert"></div>');
+    '<input id="plan-file" type="file" accept=".json,application/json" hidden><button class="dark" id="load-plan">'+icon('upload')+' Import plan</button><p class="fine">Only plan data and arrow readings are exported. Photos stay in memory. Your own venue uses a schematic layout.</p><div id="error" role="alert"></div>'+
+    '<h3>Practice on a table</h3><p><a target="_blank" rel="noopener" href="'+link+'/releases/download/v0.2.0/Arrow-Witness-Tabletop.zip">Download the Studio kit (ZIP)</a> for a board, five cut-out signs, three example plans and a guide. Or choose a Studio card in the field case menu.</p>');
   $('design').onclick=()=>{
     let dispose;
     openPanel('Design a venue','<div id="designer"></div>',()=>dispose?.());
@@ -309,7 +337,7 @@ function inspect(blind=false){
   let photo=note.photo,kind=note.kind,chosen=[...survey.readings[id]],reader=note.reader;
   let blurb=note.comment,reading=false,draft=null,photoError=false;
   let revealed=false,firstReading=null;
-  if(independent){chosen=[];reader=null;blurb='Pass the screen to a second reader. Record every visible arrow for the destination. The earlier reading and plan are hidden.'}
+  if(independent){chosen=[];reader=null;blurb=studio!==null?'Read only the Studio row. Up means Ahead and down means Back. Compare to see the earlier observation before saving.':'Pass the screen to a second reader. Record every visible arrow for the destination. The earlier reading and plan are hidden.'}
   const token=++activeURL;
   const stillOpen=()=>activeURL===token&&$('dialog').open&&$('directions');
   const extra=!independent&&caseId!==null&&change&&preview?'<button class="outline" id="load-test">Try corrected sample</button>':'';
@@ -412,6 +440,8 @@ async function start(){
   $('mode').classList.toggle('live',connected);
   ui('mode-copy',connected?'Nebius configured':'Manual reading');
   await document.fonts.ready;
-  boot(pier(0),0);
+  const drill=cardChoices.findIndex((_,i)=>location.hash==='#studio-'+(i+1));
+  if(drill>=0)openStudio(drill);
+  else boot(pier(0),0);
 }
 await start();

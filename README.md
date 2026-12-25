@@ -6,6 +6,12 @@ A temporary venue can have perfectly legible signs and still send visitors in ci
 
 ![An observed walk returns to the ticket desk at Pier 09. The sign at the east junction points right.](docs/observed.png)
 
+## Take a blind reading
+
+[Read a Studio sign](https://clagradi.github.io/arrow-witness/#studio-1) before you see the map. A volunteer thought it might point two ways. Which arrow belongs to Studio? Compare and record your answer, then look at what happens to the four walks. Two of them must avoid steps.
+
+To try this around a table, [download the kit](https://github.com/clagradi/arrow-witness/releases/download/v0.2.0/Arrow-Witness-Tabletop.zip). It has a board, five cards you can photograph, three plans and a facilitator sheet. [Instructions and expected outcomes](docs/field-kit.md).
+
 ## Try it at Pier 09
 
 1. **A loop at the pier.** Follow the red line from the west gate. A right arrow at D sends visitors back to the ticket desk. The two starts at the other gate still pass. Select **Test the fix**. One changed sign serves all four listed walks, including the two that must avoid steps.

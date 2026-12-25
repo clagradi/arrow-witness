@@ -1,7 +1,7 @@
 import {cp,mkdir,readFile,writeFile,readdir,stat} from 'node:fs/promises';
 const files=[
   'index.html','styles.css','designer.css','app.js','LICENSE','src/designer.js',
-  'src/graph.js','src/field.js','src/atlas.js','src/board.js','src/recheck.js',
+  'src/graph.js','src/field.js','src/atlas.js','src/board.js','src/recheck.js','src/tabletop.js',
   'public/mark.svg','public/icons.svg','public/lucide-license.txt',
   'public/fonts/archivo.woff2','public/fonts/plex.woff2',
   'public/fonts/archivo-license.txt','public/fonts/plex-license.txt'

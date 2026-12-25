@@ -183,6 +183,47 @@ try {
   assert.equal(await text('#venue'),'Book fair');
   assert.match(await text('#audit-title'),/2 of 2/);
   checks.push('Venue editor on mobile and desktop, undo, removal, cancellation, custom plan, recording a real direction and dirty-session guard');
+  // A new participant sees the sign before either the map or the earlier answer.
+  await p.goto('about:blank');
+  await p.setViewportSize({width:390,height:820});
+  await go(base+'#studio-1');
+  for(const [i,direction] of ['back','straight','right'].entries()){
+    if(i>0){
+      await p.selectOption('#scenario','studio-'+(i+1));
+      await wait('#replace');
+      if(i===1){
+        await click('#close');
+        assert.equal(await p.locator('#scenario').inputValue(),'studio-1');
+        await p.selectOption('#scenario','studio-2');
+      }
+      await click('#replace');
+    }
+    await wait('#directions');
+    assert.equal(await text('#dialog-title'),'Read sign B');
+    assert.ok(await p.locator('#dialog').evaluate(n=>n.classList.contains('solo')));
+    assert.equal(await p.locator('#directions [aria-pressed=true]').count(),0);
+    assert.ok(await p.locator('#reader-tools').isHidden());
+    assert.ok(await p.locator('#panel-photo').evaluate(e=>e.naturalWidth===1000));
+    assert.doesNotMatch(await text('#read-result'),/Earlier reading:/);
+    if(!i){await axe('blind tabletop');await snap('studio-blind')}
+    await click('[data-dir='+direction+']');await click('#record');
+    assert.match(await text('#read-result'),/Earlier reading:/);
+    await click('#record');await p.locator('#dialog').waitFor({state:'hidden'});
+    assert.match(await text('#audit-title'),new RegExp((i*2)+' of 4'));
+    const record=await download('#receipt');
+    assert.deepEqual(record.events.at(-1).withoutHints,[direction]);
+    assert.deepEqual(record.readings.find(r=>r.id==='B').reading,[direction]);
+    if(i===0){await width(1200);await snap('studio-result');await axe('studio desk')}
+    if(i===1){assert.ok(await p.locator('#stairStop').isVisible());await snap('studio-steps')}
+    if(i===2){assert.match(await text('#entries'),/Read again · Right/);await snap('studio-direct')}
+  }
+  await click('#plan');
+  assert.match(await p.getByRole('link',{name:/Download the Studio kit/}).getAttribute('href'),/Arrow-Witness-Tabletop[.]zip$/);
+  await click('#close');
+  await p.selectOption('#scenario','0');await click('#replace');
+  assert.equal(await text('#venue'),'Pier 09');
+  assert.equal(requests.length,0);
+  checks.push('Blind Studio deep link, no cues from plan or prior answer, three physical kit outcomes, saved evidence and dirty-session guard');
   await width(1200);await go(service);
   assert.match(await text('#mode-copy'),/Nebius configured/);
   await click('#edit');await click('#model');
