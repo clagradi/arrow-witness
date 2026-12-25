@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172d31">
+  <meta name="description" content="See where event signs lead visitors. Compare problematic routes, test a small fix and recheck the sign on site.">
+  <title>Arrow Witness · Sign walk</title>
+  <link rel="icon" href="./public/mark.svg" type="image/svg+xml">
+  <link rel="preload" href="./public/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./designer.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+<a href="#work" class="skip">Skip to sign walk</a>
+<header class="mast"><nav class="wrap" aria-label="Workspace">
+  <div class="brand"><img width="34" height="34" src="./public/mark.svg" alt="">Arrow Witness</div>
+  <button id="mode" class="plain"><span class="dot"></span><span id="mode-copy">Field notes</span></button>
+  <div class="top-tools">
+    <button class="plain" id="guide"><span data-i="circle-help"></span> Guide</button>
+    <button class="outline" id="plan"><span data-i="file-json"></span> Plans</button>
+  </div>
+</nav></header>
+<main id="work" class="wrap">
+  <section class="project" aria-label="Active venue">
+    <div><p class="meta" id="venue-type">Field exercise / 01</p>
+      <h1><span id="venue"></span><span data-i="arrow-right"></span><span id="destination"></span></h1>
+    </div>
+    <div class="examples"><label for="scenario" class="meta">Try a field case</label><div class="switcher">
+      <select id="scenario"></select><span data-i="chevron-down"></span>
+    </div></div>
+  </section>
+  <div id="status" role="status" aria-live="polite" class="sr"></div>
+  <section class="bench" aria-label="Route and sign inspection">
+    <article class="chart">
+      <div class="chart-head">
+        <h2><span data-i="route"></span> Sign walk</h2>
+        <div class="switch" role="group" aria-label="Compare results">
+          <button id="current" aria-pressed="true">Observed</button><button id="test" aria-pressed="false">Proposed</button>
+        </div>
+      </div>
+      <div id="plate">
+        <svg id="map" viewBox="0 0 920 536" role="group" aria-label="Route schematic. Select any lettered sign for evidence."></svg>
+        <div class="legend"><span id="legend-result"></span><span id="legend-text"></span></div>
+        <button id="walk" class="walk"><span data-i="play"></span> Trace walk</button>
+        <small id="scale">Illustrative plan</small>
+      </div>
+      <div class="chart-caption">
+        <div class="chip-line"><span id="reason"></span><label for="route" class="sr">Select walk</label><div class="switcher route-select"><select id="route"></select><span data-i="chevron-down"></span></div></div>
+        <p id="witness"></p><div id="path" aria-label="Visited signs in walking order"></div>
+      </div>
+    </article>
+    <article id="station" aria-label="Sign inspection">
+      <div class="station-head">
+        <div><div class="meta" id="node-id"></div><h2 id="node-name"></h2></div>
+        <div class="pager"><button class="icon" id="prev" aria-label="Previous sign"><span data-i="arrow-left"></span></button><button class="icon" id="next" aria-label="Next sign"><span data-i="arrow-right"></span></button></div>
+      </div>
+      <button id="inspect" aria-label="Open sign evidence"><img id="photo" alt=""><span id="empty-photo">Attach a sign photo</span><span class="expand"><span data-i="maximize-2"></span></span></button>
+      <div class="photo-foot"><span id="origin"></span><button class="link" id="edit"><span data-i="scan-line"></span> Inspect reading</button></div>
+      <div class="repair">
+        <h3 id="repair-head"></h3>
+        <div id="delta"></div>
+        <p id="explain"></p>
+        <button id="action" class="accent"></button>
+        <button id="brief" class="link"><span data-i="printer"></span> Field sheet</button>
+      </div>
+    </article>
+  </section>
+  <section class="ledger" aria-labelledby="audit-title">
+    <div class="section-top">
+      <div><p class="meta">All approaches</p><h2 id="audit-title"></h2></div>
+      <div class="trailing"><button id="reset" class="plain"><span data-i="rotate-ccw"></span> Reset</button><button class="outline" id="receipt"><span data-i="download"></span> Export report</button></div>
+    </div>
+    <aside id="priority" aria-labelledby="priority-title" hidden></aside>
+    <div class="table-wrap">
+      <table><thead><tr><th>Walk</th><th>As observed</th><th>With proposal</th><th>Sign sequence</th></tr></thead><tbody id="results"></tbody></table>
+    </div>
+    <div class="findings"><span data-i="info"></span><div><h3 id="proof"></h3><p id="verification"></p></div></div>
+    <div class="log" id="log" hidden><h3>Field changes</h3><ol id="entries"></ol></div>
+  </section>
+</main>
+<footer class="wrap">
+  <p>Checks the supplied paths and stair flags only. Verify routes in person. Never use for emergency wayfinding.</p>
+  <a href="https://github.com/clagradi/arrow-witness" rel="noopener" target="_blank">Source &amp; method <span data-i="arrow-up-right"></span></a>
+</footer>
+<dialog id="dialog" aria-labelledby="dialog-title">
+  <div class="dhead"><h2 id="dialog-title"></h2><button class="icon" aria-label="Close dialog" id="close"><span data-i="x"></span></button></div>
+  <div id="panel"></div>
+</dialog>
+<section id="paper" aria-label="Printable change list"></section>
+<noscript>Enable JavaScript to walk the supplied venue plan.</noscript>
+</body>
+</html>

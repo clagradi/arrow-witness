@@ -1,0 +1,41 @@
+.aw-designer{display:flex;flex-direction:column;gap:14px;min-width:0;color:var(--ink,#172d31)}
+.aw-designer .aw-intro,.aw-designer .aw-hint{margin:0!important;line-height:1.5;color:var(--muted,#526260)}
+.aw-designer .aw-intro{font-size:.94rem}
+.aw-designer .aw-hint{display:block;font-size:.81rem!important}
+.aw-toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 3px}
+.aw-designer button{white-space:normal;overflow-wrap:anywhere;line-height:1.3}
+.aw-designer .aw-secondary{border:1px solid var(--border,#d1d6cf);background:var(--paper,#fffefa);padding:10px 12px;min-height:44px}
+.aw-toolbar .aw-secondary{font-size:.82rem}
+.aw-identity{display:grid;grid-template-columns:1fr;gap:13px}
+.aw-field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.aw-field>label{font-size:.84rem;font-weight:650;line-height:1.4}
+.aw-designer input[type=text],.aw-designer input[type=number],.aw-designer select{width:100%;max-width:100%;min-width:0;border:1px solid #87958f;border-radius:6px;background:#fffefa;padding:9px 10px;min-height:44px;line-height:1.4;color:var(--ink,#172d31)}
+.aw-designer input[type=number]{font-variant-numeric:tabular-nums}
+.aw-designer select{padding-right:26px}
+.aw-designer :focus-visible{outline:3px solid #0064b1;outline-offset:3px}
+.aw-section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:11px 0 -7px}
+.aw-section-head h3{margin:0!important;font-size:1.05rem}
+.aw-count{font:500 .76rem Plex,monospace;color:var(--muted,#526260);white-space:nowrap}
+.aw-approach{border:1px solid var(--border,#d1d6cf);border-radius:8px;background:var(--paper,#fffefa);min-width:0}
+.aw-approach>summary{cursor:pointer;min-height:48px;display:list-item;list-style-position:inside;padding:12px 13px;font-size:.94rem;font-weight:650;line-height:1.4;overflow-wrap:anywhere}
+.aw-approach[open]>summary{border-bottom:1px solid var(--border,#d1d6cf);background:#f0f3ed;border-radius:7px 7px 0 0}
+.aw-approach-content{padding:13px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.aw-designer .aw-paths,.aw-designer .aw-start{margin:0!important;min-width:0}
+.aw-designer .aw-paths legend,.aw-designer .aw-start legend{margin:0 0 10px!important;font-size:.88rem!important;font-weight:650}
+.aw-exit{padding:11px 0;border-top:1px solid var(--border,#d1d6cf);display:flex;flex-direction:column;gap:9px;min-width:0}
+.aw-exit:first-of-type{padding-top:0;border-top:0}
+.aw-path-measures{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end;gap:12px}
+.aw-checkbox{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;font-size:.85rem;line-height:1.4;min-width:0}
+.aw-checkbox input{appearance:auto;width:19px;height:19px;min-width:19px;margin:0;accent-color:var(--green,#14654e);cursor:pointer}
+.aw-designer .aw-remove{align-self:flex-start;border:0;text-decoration:underline;text-underline-offset:3px;color:#913820;padding:8px 0;min-height:44px;font-size:.82rem;justify-content:flex-start}
+.aw-designer .aw-remove:disabled{color:var(--muted,#526260)}
+.aw-designer .aw-add{align-self:flex-start;font-size:.86rem}
+.aw-designer .aw-start{border:1px solid var(--border,#d1d6cf)!important;padding:13px!important;border-radius:8px;display:flex;flex-direction:column;gap:12px;background:#f5f6f0}
+.aw-designer .aw-start legend{padding:0 5px}
+.aw-designer .aw-session-note{font-size:.82rem!important;line-height:1.5;margin:6px 0 0!important;padding:12px;border-left:3px solid #b5c7bb;background:#edf3ec;color:var(--muted,#526260)}
+.aw-status{font-size:.86rem;line-height:1.5;color:var(--ink,#172d31);overflow-wrap:anywhere;scroll-margin:20px}
+.aw-status:empty{display:none}
+.aw-actions{display:flex;justify-content:flex-end;align-items:center;gap:10px;padding:12px 0 1px;border-top:1px solid var(--border,#d1d6cf)}
+.aw-designer .aw-primary{background:var(--accent,#ffdc4c);color:#172d31;min-height:46px;padding:11px 20px;flex:1;max-width:280px}
+@media(max-width:380px){.aw-approach-content{padding:10px}.aw-path-measures{gap:9px}.aw-toolbar{gap:7px}.aw-toolbar .aw-secondary{padding:9px;font-size:.77rem}.aw-approach>summary{padding:11px 10px}.aw-actions{gap:8px}}
+@media(prefers-reduced-motion:reduce){.aw-designer *{scroll-behavior:auto;transition:none}}
