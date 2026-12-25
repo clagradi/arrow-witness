@@ -1,0 +1,20 @@
+import {cp,mkdir,readFile,writeFile,readdir,stat} from 'node:fs/promises';
+const files=[
+  'index.html','styles.css','designer.css','app.js','LICENSE','src/designer.js',
+  'src/graph.js','src/field.js','src/atlas.js','src/board.js','src/recheck.js',
+  'public/mark.svg','public/icons.svg','public/lucide-license.txt',
+  'public/fonts/archivo.woff2','public/fonts/plex.woff2',
+  'public/fonts/archivo-license.txt','public/fonts/plex-license.txt'
+];
+await mkdir('dist',{recursive:true});
+for (const path of files) await cp(path,'dist/'+path);
+await writeFile('dist/.nojekyll','');
+const actual=(await readdir('dist',{recursive:true})).sort();
+for(const path of actual) {
+  if ((await stat('dist/'+path)).isDirectory()||path==='.nojekyll') continue;
+  if (!files.includes(path)) throw Error('Unexpected artifact: '+path);
+  if (!path.endsWith('.js')) continue;
+  const js=await readFile('dist/'+path,'utf8');
+  if (js.includes('NEBIUS_API_KEY')||js.includes('api.tokenfactory.nebius.com')) throw Error('Server configuration reached the browser.');
+}
+console.log('Prepared a manual-only site in dist/ with '+files.length+' public assets and .nojekyll.');

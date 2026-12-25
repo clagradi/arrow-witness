@@ -1,0 +1,25 @@
+{
+  "name": "arrow-witness",
+  "private": true,
+  "version": "0.1.0",
+  "license": "MIT",
+  "type": "module",
+  "description": "An independent photo walk for temporary venue signs.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "start": "node server.js",
+    "build": "node scripts/build.js",
+    "test:browser": "npm run build && node tests/browser.mjs",
+    "benchmark": "node scripts/benchmark.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@fontsource-variable/archivo": "6.0.0",
+    "@fontsource/ibm-plex-mono": "6.0.0",
+    "lucide-static": "1.96.0",
+    "playwright": "1.66.1"
+  }
+}

@@ -1,0 +1,129 @@
+# Direct Nebius photo reading
+
+The optional photo reader uses **Nebius Token Factory directly**, with the fixed
+model `nvidia/Nemotron-3.5-Super-VL` and endpoint
+`https://api.tokenfactory.nebius.com/v1/chat/completions`. There is no model router,
+fallback provider, mock production mode, automatic retry, or client-side key.
+
+Official sources checked on 2026-12-25:
+
+- [Nebius quickstart](https://docs.tokenfactory.nebius.com/quickstart): direct endpoint and `NEBIUS_API_KEY` authentication.
+- [Nemotron 3.5 Super VL model catalog](https://nebius.com/models/nvidia/Nemotron-3.5-Super-VL): image input and structured output availability.
+- [Vision request examples](https://docs.tokenfactory.nebius.com/api-reference/examples/vision-capabilities): image URL content parts and inline base64 input.
+- [Structured output](https://docs.tokenfactory.nebius.com/ai-models-inference/json): JSON schema request shape.
+- [Chat completion reference](https://docs.tokenfactory.nebius.com/api-reference/inference/create-chat-completion): request, completion, reasoning and token-limit fields.
+
+This integration was verified with unit tests and a fake provider transport.
+**No paid inference, real credential, account access, or live image-reading
+accuracy check was performed.** Catalog availability does not prove that a
+particular account has credits or access. The first deliberate live request may
+reveal provider-specific compatibility or availability errors; those fail clearly.
+
+## Run locally
+
+Use Node 22 or later. Set `NEBIUS_API_KEY` in the server process environment,
+then run:
+
+```sh
+node server.js
+```
+
+Open `http://127.0.0.1:4451`. `PORT` may select another port, but the CLI always
+binds to `127.0.0.1`. Do not put a credential in a browser field, URL, source file,
+exported report, or command intended for a shared log. The server does not read
+`.env` files automatically. Offline assets work without a key.
+
+## Local API
+
+`GET /api/status` returns:
+
+```json
+{"ready":false,"model":"nvidia/Nemotron-3.5-Super-VL","provider":"Nebius Token Factory"}
+```
+
+`ready` means a nonempty, syntactically usable server key is configured. This
+endpoint does not contact Nebius or verify credits, entitlement or inference.
+
+`POST /api/read` accepts `application/json`, without content encoding:
+
+```json
+{"image":"data:image/png;base64,...","target":"Hall"}
+```
+
+Exactly those two fields are allowed. The image must be one PNG, JPEG or still
+WebP, with canonical base64, at most **1 MiB**, **2048 pixels per side**, and
+**4 million pixels**. The server checks signatures/container headers and sizes;
+it is not a full local pixel decoder. Animated PNG/WebP containers are rejected.
+Crop a single sign and resize large photographs before upload. The destination
+label must be 1–80 characters, contain a letter or number, and contain no control
+characters. A venue graph, map, route, previous photo or conversation is never
+accepted or forwarded. Bytes are kept in request memory, not written to disk.
+
+Successful response:
+
+```json
+{"arrows":["left"],"evidence":"A left arrow appears on the Hall row.","text":"HALL","model":"nvidia/Nemotron-3.5-Super-VL","provider":"Nebius Token Factory"}
+```
+
+The directions are `left`, `right`, `straight`, `back`; `[]` means no clear
+reading. A clearly visible set can contain multiple arrows. Internal structured
+output also requires boolean readability and target-association fields. If
+either fails, or the transcribed text lacks the normalized target phrase, the
+adapter returns `[]`. It rejects invalid JSON, schema deviations, incomplete
+completions, refusals, tool calls, or an unexpected returned model. Evidence is
+at most 240 characters and visible text at most 300. Render both using
+`textContent`, never as HTML or executable instructions.
+
+Photos and destination labels are explicitly treated as untrusted data in a
+fixed system instruction. Prompt instructions and output checks reduce obvious
+failure modes; they do not prove that a model read the photograph correctly.
+Every result is a draft observation for human review, never a building safety
+or accessibility certification. In particular, do not infer stairs or step-free
+access from the arrow reading alone.
+
+Errors use a non-200 status and `{ "error": { "code": "...", "message": "..." } }`:
+
+| Status | Typical codes |
+| --- | --- |
+| 400 | `invalid-input`, `invalid-target`, `invalid-image`, `json` |
+| 403 | `local-only`, `origin` |
+| 413 / 415 | `image-too-large`, `image-dimensions`, `request-too-large` / `content-type` |
+| 429 | `busy`, `local-budget`, `provider-rate-limit` |
+| 503 | `not-configured`, `provider-budget` |
+| 502 / 504 | `provider-auth`, `model-unavailable`, `provider-error`, `provider-response` / `provider-timeout` |
+
+The server allows one in-flight reading, six provider attempts per minute and
+32 per process session. Failed provider attempts count too. Each call requests
+one non-streamed completion, at most 512 output tokens, no stored completion and
+`reasoning_effort: "none"`, with a 20-second timeout. There are no automatic
+retries, including after a timeout; a timed-out request may still be billable.
+These are application limits, not a dollar guarantee or a substitute for an
+account budget. Restarting resets the local counters.
+
+## Local serving boundary
+
+Requests must use the exact loopback Host/port. POST also requires a matching
+local HTTP `Origin`; cross-site fetch metadata is rejected. There are no CORS
+allowances. Normal app requests should use relative paths. For an explicit local
+CLI request, supply the same Origin header as the app.
+
+Only `/`, `/index.html`, `/app.js`, `/styles.css`, `/src/*.js` excluding
+`nebius.js` (case-insensitive), and supported static files under `/public/` are
+served. Traversal, encoded paths, hidden path segments, symlinks, directory
+listings and private repository directories are excluded. API responses use
+`no-store`; a restrictive content security policy limits browser connections to
+this origin. The application does not log photos, labels, provider response
+bodies or credentials. A local startup message contains only the loopback URL.
+
+## Reproduce the checks
+
+```sh
+node --test tests/nebius.test.js
+```
+
+All inference transports in these tests are fake. HTTP tests connect only to an
+ephemeral loopback port and temporary fixture directory, exercising origin and
+Host checks, asset confinement, input validation, missing credentials, actual
+response mapping, concurrency and quotas. Tests also cover token settings,
+model identity, conservative unreadability handling, schema failures, upstream
+errors and timeout cancellation. They do not measure model accuracy.
