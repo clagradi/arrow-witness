@@ -54,7 +54,7 @@ test('unchanged topology and target preserve only the original canonical arrow r
 test('changing destination, approach identity, path data or starting walks clears all readings', () => {
   const initial = pier();
   const modifications = [
-    draft => { draft.target = 'Workshop'; },
+    draft => { draft.target = 'Workshop'; draft.plan.nodes.find(node=>node.id===draft.plan.goal).label='Workshop'; },
     draft => { draft.plan.nodes[0].label = 'Other entrance'; },
     draft => { draft.plan.nodes[0].edges.straight.meters = 30; },
     draft => { draft.plan.nodes[0].edges.straight.stairs = true; },

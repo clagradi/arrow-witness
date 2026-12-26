@@ -8,7 +8,7 @@ import {createAppServer} from '../server.js';
 import {MODEL} from '../src/nebius.js';
 import {pier} from '../src/field.js';
 
-const out='test-results/';
+const out=(process.env.AW_BROWSER_OUT??'test-results').replace(/\/?$/u,'/');
 await mkdir(out,{recursive:true});
 const calls=[];
 let fixtureMode='left';
@@ -49,7 +49,8 @@ async function snap(key){
   await p.screenshot({path:out+key+'.png',fullPage:true});
 }
 async function go(url){
-  await p.goto(url);await wait('#action');await p.evaluate(()=>document.fonts.ready);
+  await p.goto(url);await p.evaluate(()=>document.fonts.ready);
+  await p.waitForFunction(()=>document.querySelector('#action')?.textContent.trim().length>0);
 }
 const width=async n=>{await p.setViewportSize({width:n,height:860});assert.ok(await p.evaluate(()=>document.body.scrollWidth<=innerWidth),'overflow '+n)};
 try {
@@ -97,7 +98,8 @@ try {
   await p.selectOption('#scenario','2');
   assert.match(await text('#audit-title'),/0 of 4/);
   assert.match(await text('#priority'),/Left 4\/4 · Right 0\/4/);
-  await click('[data-blind=D]');
+  assert.equal(await p.locator('#risk-choices button').count(),0,'Remove earlier walk recommendations when the next survey has no passing walks');
+  await click('#priority [data-blind=D]');
   assert.ok(await p.isHidden('#reader-tools'));
   assert.equal(await p.locator('#directions [aria-pressed=true]').count(),0);
   assert.ok(await p.evaluate(()=>getComputedStyle(document.querySelector('dialog'),'::backdrop').backgroundColor==='rgb(20, 45, 48)'));
@@ -105,7 +107,8 @@ try {
   await click('[data-dir=right]');await click('#record');
   assert.match(await text('#read-result'),/Earlier reading: Left or Right. New reading: Right/);
   assert.ok(await p.isHidden('#impact'));
-  assert.match(await text('#audit-title'),/0 of 4/);
+  assert.equal(await p.locator('main').evaluate(el=>getComputedStyle(el).visibility),'hidden');
+  assert.match(await p.locator('#audit-title').textContent(),/0 of 4/);
   await click('#close');
   assert.equal((await download('#receipt')).events.length,0);
   await click('#test');assert.match(await text('#audit-title'),/4 of 4/);
@@ -290,7 +293,7 @@ try {
   assert.deepEqual(adjusted.events[0].to,['left','right']);
   assert.equal(adjusted.events[0].draft.corrected,true);
   await go(service);await p.selectOption('#scenario','2');
-  await click('[data-blind=D]');await click('[data-dir=left]');
+  await click('#priority [data-blind=D]');await click('[data-dir=left]');
   assert.ok(await p.isHidden('#model'));await click('#record');
   await click('[data-dir=straight]');
   fixtureMode='fail';

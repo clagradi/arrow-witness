@@ -79,6 +79,13 @@ test('a document must be small, describe a venue, and contain a nontrivial walk'
     x=>x.plan.starts=[],x=>x.plan.nodes[2].edges.right.stairs=0,
   ]){const x=pier(1);mutate(x);assert.throws(()=>parse(x));}
 });
+test('a different physical destination cannot pass under the requested sign target',()=>{
+  const venue=pier();
+  venue.plan.nodes.find(node=>node.id===venue.plan.goal).label='Catering storage';
+  assert.throws(()=>parse(venue),/Destination mismatch/);
+  venue.plan.nodes.find(node=>node.id===venue.plan.goal).label='  MAIN   HALL  ';
+  assert.equal(parse(venue).target,'Main Hall');
+});
 test('the imported schematic treats venue labels as text and uses the actual witness',()=>{
   const v=pier(0);
   v.plan.nodes[3].label='D & "E" <hall>';

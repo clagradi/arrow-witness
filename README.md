@@ -6,6 +6,16 @@ A temporary venue can have perfectly legible signs and still send visitors in ci
 
 ![An observed walk returns to the ticket desk at Pier 09. The sign at the east junction points right.](docs/observed.png)
 
+## The second reader
+
+[Open an unsolved photo](https://clagradi.github.io/arrow-witness/#second-look). A volunteer recorded one direction. Use **100%** or **200%** to inspect the lettering. Lock your own reading before looking at the earlier one. The next screen names each walk whose outcome changes and shows where to look on the boards. The photograph is from the [US National Park Service](https://npgallery.nps.gov/AssetDetail/cb80ba2c-e675-4fde-aef5-2c8989aab960). The initial miss, training hall and walks are fictional.
+
+Want to repeat it with a colleague? Record your reading, choose **Export report → Download photo package**, then open the file in another browser. A new reader starts without the earlier answers. The report holds one photograph with a link to each decision. Inspecting the file directly can reveal the history, so use the reader interface for a blind exercise.
+
+## Can you spare two site visits?
+
+An unambiguous reading can still be wrong. Choose **A shortcut with stairs** and expand **Challenge a pass**. Test a one-sign budget, then a two-sign budget. At Pier 09 the first check covers one passing walk. A different sign adds a second. Each hypothetical checks a different mapped exit. A [small exact search](docs/second-look.md) chooses the signs that cover the most different walks without counting one twice. Only real observations belong on the record.
+
 ## Take a blind reading
 
 [Read a Studio sign](https://clagradi.github.io/arrow-witness/#studio-1) before you see the map. A volunteer thought it might point two ways. Which arrow belongs to Studio? Compare and record your answer, then look at what happens to the four walks. Two of them must avoid steps.
@@ -33,7 +43,21 @@ The exercise contains twelve questions on four photographs, including two missin
 3. **Two arrows, one sign.** A clearer reading at D can change all four outcomes. Select **Read without hints** and pass the screen to a second reader. The earlier reading, plan and proposal are covered. Compare before saving. Keep both arrows if both are really there. The app will not quietly pick the easier branch.
 4. **No step-free exit.** Replacing arrows cannot create a missing physical path. The app withholds a proposal.
 
-**Plans → Create or edit a plan** starts a small real survey. Each approach faces one sign. Walk both sides of a junction as separate approaches. Add physical paths, their distances and any stairs independently of the sign readings. Save a versioned JSON plan before leaving the tab. Photos are excluded. Export a separate report to retain the proposed changes, alternative readings, review history and modeled outcomes.
+**Plans → Create or edit a plan** starts a small real survey. Each approach faces one sign. Walk both sides of a junction as separate approaches. Add physical paths, their distances and any stairs independently of the sign readings. The destination on the signs and the final location must have the same name; an imported plan with different destinations is rejected before it changes the current survey.
+
+## Hand a review to another operator
+
+Choose **Export report**, then send that single JSON file. In a fresh browser, choose **Plans → Open a report**. The preview recalculates the first and current walk outcomes and the current minimum proposal from the included plan, initial readings and ordered reviews. It never trusts a saved verdict. Continue to inspect the preserved reading history and the recalculated walk comparison. **Reset** returns to the report as opened, keeping its imported provenance.
+
+All imported evidence is labelled **unverified**, including a claimed model draft. It does not become an observation made by the new operator or an authenticated Nebius result. Sample and illustration sources remain labelled. Check the physical signs and routes; attach a new photo when making a new observation. The ordinary JSON report excludes photos, credentials, provider identities and provider prose. Draft evidence contains only arrows and review flags. A report is limited to 256 KB and 64 reading reviews; its fields and review chain are validated on opening.
+
+When a saved reading has an uploaded photo, **Export report** offers **Report only · no photos** or **Download photo package**. The second choice is explicitly labelled as containing images: share only with permission, and check visible personal details. It is a single local JSON file containing the compact report and up to 12 different photographs, with an 8 MB total limit (7 MB image allowance), 700 KB per JPEG and at most 1440 × 1440 pixels. New acquisitions are redrawn once on canvas and encoded as JPEG. Imported JPEGs are independently parsed, decoded and bounded; EXIF, comments and noncanonical application metadata are stripped without recompressing image data. Unsupported frames or color-transform metadata are rejected. No sanitization flag is trusted. Bytes sanitized by this version and their checksums remain stable on repeated transfers. Older packages may contain an ICC application segment; its removal changes the checksum once during migration. The decoder and dimensions are checked again, without trusting the old source label. Original filenames and external URLs are excluded. This removes metadata, not visible personal information.
+
+Open the photo package through **Plans → Open a report**. Before any plan, earlier answer or route outcome is revealed, the second reader sees only the destination and an included photo. Select every visible arrow or explicitly choose No clear arrow; **Lock my reading** freezes that answer. Then compare the earlier/locked readings, passing walks and minimum correction. Keep the earlier reading or record the locked one, and inspect the recalculated walks. The blind answer remains in history even if rejected. Different photo acquisitions and their linked reading positions survive another photo-package export and reopening. Multiple readings link to one photograph rather than duplicating it or consuming additional photo slots. The counter describes readings, never a verified person or identity. Version 1 packages remain readable; exactly identical legacy images for the same approach are merged. Older lossy encodings with different pixels are not merged by visual guesswork. The ordinary report remains photo-free.
+
+Image checksums, pixel dimensions and the link to the destination/sign/reading position are checked locally before a package changes the survey. These checks detect internal inconsistency, not authenticity, author identity, actual sign installation or a completed physical walk. Every imported image and source claim remains unverified. A missing image is never fabricated. Offline review works in a clean browser session **after the app has loaded**; the file itself is data, not a standalone application or offline installer. No network request is needed to open or review it.
+
+**Current plan** remains a separate, compatible export of paths and arrow readings. It starts a new survey without evidence or history when imported. Older reports without the underlying plan cannot restore a session; the import explains this rather than inventing the missing information. No report can certify physical accessibility or emergency wayfinding.
 
 ## Photo reader
 
