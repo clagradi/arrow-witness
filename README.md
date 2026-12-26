@@ -10,7 +10,7 @@ A temporary venue can have perfectly legible signs and still send visitors in ci
 
 [Compare two Ocean Path posts](https://clagradi.github.io/arrow-witness/pin.html). Two public photographs from Acadia share every decimal of their catalog coordinates. Pick an arrow under each photo, or mark either one **Unsure**. Then try combining arrows, copying the first sign and keeping the faces separate. Even a perfect reading can turn into a bad visitor guide when the wrong records are merged.
 
-Add the third post to see why a missing reading should remain open. Use the same check on your own survey file locally. With the optional [local reader](#photo-reader), you can ask for one independent reading per photo after locking yours. [Photo sources, data format and limits](docs/acadia.md).
+Add the third post to see why a missing reading should remain open. Use **Check your own survey** on a local file. Save an audit, reopen it in a different browser and record an unreadable face after a return visit. The next reader gets fresh counts from the observations and can undo the new reading. With the optional [local reader](#photo-reader), you can ask for one independent reading per photo after locking yours. [Photo sources, data format and limits](docs/acadia.md).
 
 ## The second reader
 

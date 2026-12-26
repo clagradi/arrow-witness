@@ -32,6 +32,15 @@ Compare each assigned set with the original on that face. Count additions and om
 
 These numbers describe a difference in data. They do not measure lost visitors, risk or field accuracy. For the next step, the [three halls exercise](https://clagradi.github.io/arrow-witness/#second-look) tests how a single real sign reading would play out in three explicitly fictional layouts.
 
+## Hand a survey to a second reader
+
+1. Open **Check your own survey** and select **Check sheet**. In the fictional venue, combining the two Hall 2 faces adds two unsupported arrows. The terrace entrance is unreadable, so the Cafe pair stays unresolved.
+2. Select **Save audit with coordinates**. Open the downloaded file with **Open JSON file** in a clean browser on the same page. You can also paste its contents and select **Check sheet**.
+3. For this rehearsal, imagine a clear second photograph of the terrace entrance shows **Left**. Select that direction under **Return visit** and press **Record reading**. The combined total rises from two to four. **Undo last reading** restores the unanswered question. Never guess a direction from a nearby sign.
+4. Save the updated audit, or choose **Save observations only** for a plain version 1 sheet. Both downloads include coordinates. The original file stays unchanged. Manual JSON edits start a new review, clearing in-tab undo history.
+
+An audit (`kind: "pin-audit"`) can be up to 1 MiB. The reader validates all nested observations together and recomputes groups, decisions and totals from scratch. It cannot verify the observer or the physical reading. It preserves order inside each group because the first observation matters. An audit does not store how different groups were originally interleaved. The editable sheet normalizes directions and destination text and must fit the limits below.
+
 ## Try a survey of your own
 
 Use **Check your own survey**. A file stays in the browser. The analysis makes no requests, saves no browser state and displays the input as text. The optional JSON download includes your labels and coordinates, so check it before sharing. Reloading clears the page.

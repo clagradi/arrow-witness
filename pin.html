@@ -88,10 +88,10 @@
   <details id="survey">
     <summary>Check your own survey</summary>
     <div class="survey-body">
-      <p>Find repeated coordinates for the same destination. This runs on your device. Your JSON stays in this tab.</p>
-      <label for="sheet">Observation sheet · JSON v1</label>
-      <textarea id="sheet" rows="8" maxlength="262144" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="limits"></textarea>
-      <p id="limits" class="fine">Up to 256 observations and 256 KiB. Use left, straight, right or back. An empty arrow list means unreadable.</p>
+      <p>Start with a fictional venue or open your own file. We match exact coordinates and destinations on this device. Nothing is uploaded.</p>
+      <label for="sheet">Observation sheet or saved audit · JSON v1</label>
+      <textarea id="sheet" rows="8" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="limits"></textarea>
+      <p id="limits" class="fine">Up to 256 observations. Sheets up to 256 KiB, saved audits up to 1 MiB. Use left, straight, right or back. Leave unreadable arrows as [].</p>
       <div class="actions">
         <button class="primary" id="audit">Check sheet</button>
         <button class="outline" id="file-open">Open JSON file</button>
@@ -102,8 +102,30 @@
       <div id="checked" hidden>
         <h3 id="sheet-result" tabindex="-1"></h3>
         <p id="totals"></p>
+        <p id="provenance" class="fine"></p>
+        <div id="last-visit" hidden>
+          <span id="visit-note"></span>
+          <button class="subtle" id="undo-reading">Undo last reading</button>
+        </div>
+        <div id="return-visit" hidden>
+          <h4 id="visit-title">Return visit</h4>
+          <label for="open-face" id="open-label">Open observation</label>
+          <select id="open-face" aria-describedby="face-detail"></select>
+          <p id="face-detail"></p>
+          <fieldset id="reading">
+            <legend>Which arrows did you see on this face?</legend>
+            <div class="arrow-options"></div>
+          </fieldset>
+          <button class="primary" id="apply-reading" disabled>Record reading</button>
+          <p class="fine">Leave it open if unsure. Changes stay in this tab until you save a file.</p>
+          <p id="visit-error" role="alert"></p>
+        </div>
         <div id="clusters"></div>
-        <button class="outline" id="save-sheet">Save audit with coordinates</button>
+        <div class="actions">
+          <button class="outline" id="save-sheet">Save audit with coordinates</button>
+          <button class="outline" id="save-records">Save observations only</button>
+        </div>
+        <p class="fine">Both files contain coordinates and normalized destinations. Anyone with the file can read them.</p>
       </div>
     </div>
   </details>

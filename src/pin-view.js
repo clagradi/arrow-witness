@@ -1,5 +1,5 @@
 import { compareImport, destination, pairReport, posts, referenceSheet } from './acadia.js';
-import { auditPins, parsePinSheet } from './pin-audit.js';
+import { auditPins, readPinDocument, sheetText } from './pin-audit.js';
 import { photoData } from './photo-data.js';
 
 const $ = id => document.getElementById(id);
@@ -30,7 +30,10 @@ const arrow = dir => {
   return icon;
 };
 function saveJSON(name, data) {
-  const url = URL.createObjectURL(new Blob([JSON.stringify(data,null,2) + '\n'], {type:'application/json'}));
+  saveText(name, JSON.stringify(data,null,2) + '\n');
+}
+function saveText(name, text) {
+  const url = URL.createObjectURL(new Blob([text], {type:'application/json'}));
   const link = el('a');
   link.href = url;
   link.download = name;
@@ -313,12 +316,23 @@ const fixture = {version:1,observations:[
   {id:'foyer',label:'Foyer',lat:0,lon:0,target:'Hall 2',arrows:['left']},
   {id:'lift',label:'Facing the lift',lat:0,lon:0,target:'Hall 2',arrows:['straight']},
   {id:'desk',label:'Help desk',lat:0,lon:0,target:'Cafe',arrows:['right']},
+  {id:'terrace',label:'Terrace entrance',lat:0,lon:0,target:'Cafe',arrows:[]},
 ]};
 let fileVersion = 0;
-let savedAudit;
+let survey = null;
+const openFace = $('open-face');
+const choices = ['left','straight','right','back'].map(dir => {
+  const label = el('label');
+  const box = el('input');
+  box.type = 'checkbox';
+  box.value = dir;
+  label.append(box,arrow(dir),dirs[dir]);
+  $('reading').querySelector('.arrow-options').append(label);
+  return box;
+});
 function clearAudit() {
   fileVersion++;
-  savedAudit = null;
+  survey = null;
   $('checked').hidden = true;
   $('clusters').replaceChildren();
   $('problem').textContent = '';
@@ -340,52 +354,118 @@ $('sheet-file').onchange = async () => {
   const file = $('sheet-file').files[0];
   $('sheet-file').value = '';
   if (!file) return;
-  clearAudit();
-  const current = fileVersion;
+  if (survey?.changes.length && !window.confirm('Replace the current readings with a file?')) return;
+  const current = ++fileVersion;
   try {
-    if (file.size > 262144) throw new TypeError('Choose a JSON file of 256 KiB or less.');
+    if (file.size > 1048576) throw new TypeError('Choose a sheet up to 256 KiB or an audit up to 1 MiB.');
     const text = new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
-    if (current !== fileVersion) return;
-    parsePinSheet(text);
-    $('sheet').value = text;
-    runAudit();
+    if (current === fileVersion) openSurvey(text);
   } catch (error) {
     if (current === fileVersion) $('problem').textContent = 'File not loaded. ' + error.message;
   }
 };
-function runAudit() {
+function openSurvey(text) {
+  const {records,reopened} = readPinDocument(text);
+  if (!records.length) throw new TypeError('Add at least one observation to check.');
+  // Validate a replacement before touching the previous visit or its undo history.
+  const source = reopened ? sheetText(records) : text;
   clearAudit();
+  survey = {records,reopened,source,changes:[]};
+  $('sheet').value = source;
+  renderSurvey();
+}
+$('audit').onclick = () => {
+  ++fileVersion;
+  if (survey) return renderSurvey();
   try {
-    const records = parsePinSheet($('sheet').value);
-    if (!records.length) throw new TypeError('Add at least one observation to check.');
-    const audit = auditPins(records);
-    const s = audit.summary;
-    $('sheet-result').textContent = plural(s.observations,'observation') + ' · ' + s.repeated + ' repeated ' + (s.repeated===1?'group':'groups');
-    $('totals').textContent = s.split + ' with different arrows, ' + s.review + ' awaiting a reading. Combining only fully read groups would add ' +
-      plural(s.added,'unsupported arrow') + '. Coordinates are matched exactly, by destination.';
-    const repeated = audit.groups.filter(g => g.observations.length > 1);
-    for (const group of repeated) {
-      const block = el('article','cluster');
-      const status = {same:'Matching arrows',split:'Keep separate',review:'Needs another look'}[group.status];
-      const title = el('h4','',status+' · '+group.target+' · '+group.lat+', '+group.lon);
-      const note = el('p','',group.status === 'review' ? 'Unreadable observation. Leave the merge unresolved.' :
-        group.status === 'same' ? 'The arrows agree. The location alone cannot establish one approach.' :
-        'Combining adds ' + group.added + '. Copying the first adds ' + group.firstAdded + ' and loses ' + group.firstLost + '.');
-      const list = el('ul');
-      for (const row of group.observations) {
-        list.append(el('li','',row.label + ' (' + row.id + ') · ' + words(row.arrows)));
-      }
-      block.append(title,note,list);
-      $('clusters').append(block);
-    }
-    savedAudit = {version:1,kind:'pin-audit',basis:'Exact coordinates and normalized target. Records remain distinct.',...audit};
-    $('checked').hidden = false;
-    focus($('sheet-result'));
+    openSurvey($('sheet').value);
   } catch (error) {
     $('problem').textContent = error.message;
   }
+};
+
+function renderSurvey() {
+  const {records,reopened,changes} = survey;
+  const audit = auditPins(records);
+  survey.audit = audit;
+  const s = audit.summary;
+  $('problem').textContent = '';
+  $('clusters').replaceChildren();
+  $('sheet-result').textContent = plural(s.observations,'observation') + ' · ' + s.repeated + ' repeated ' + (s.repeated===1?'group':'groups');
+  $('totals').textContent = s.split + ' with different arrows, ' + s.review + ' awaiting a reading. ' +
+    (s.review && s.review === s.repeated ? 'The effect of combining them is still unknown.' :
+      'Combining fully read groups would add ' + plural(s.added,'unsupported arrow') + '.');
+  $('provenance').textContent = reopened ?
+    'Reopened an audit. Recalculated from unverified observations. Saved results were ignored.' : '';
+  $('provenance').hidden = !reopened;
+  const last = changes.at(-1);
+  $('last-visit').hidden = !last;
+  $('visit-note').textContent = last ? 'Recorded here · ' + last.id + ' · ' + words(last.arrows) : '';
+  const pending = records.filter(row => !row.arrows.length);
+  $('return-visit').hidden = !pending.length;
+  $('visit-title').textContent = 'Return visit · ' + pending.length + ' open';
+  // A single unreadable face needs no choice. Keep its full label and ID in view.
+  $('open-label').hidden = openFace.hidden = pending.length < 2;
+  openFace.replaceChildren(...pending.map(row => new Option(row.id + ' · ' + row.label,row.id)));
+  resetChoice();
+  const repeated = audit.groups.filter(g => g.observations.length > 1);
+  for (const group of repeated) {
+    const block = el('article','cluster');
+    const status = {same:'Matching arrows',split:'Keep separate',review:'Needs another look'}[group.status];
+    const title = el('h4','',status+' · '+group.target+' · '+group.lat+', '+group.lon);
+    const note = el('p','',group.status === 'review' ? 'Unreadable observation. Leave the merge unresolved.' :
+      group.status === 'same' ? 'The arrows agree. The location alone cannot establish one approach.' :
+      'Combining adds ' + group.added + '. Copying the first adds ' + group.firstAdded + ' and loses ' + group.firstLost + '.');
+    const list = el('ul');
+    for (const row of group.observations) {
+      list.append(el('li','',row.label + ' (' + row.id + ') · ' + words(row.arrows)));
+    }
+    block.append(title,note,list);
+    $('clusters').append(block);
+  }
+  $('checked').hidden = false;
+  focus($('sheet-result'));
 }
-$('audit').onclick = runAudit;
+function resetChoice() {
+  for (const box of choices) box.checked = false;
+  $('apply-reading').disabled = true;
+  $('visit-error').textContent = '';
+  const row = survey?.records.find(r => r.id === openFace.value);
+  $('face-detail').textContent = row ? row.label + ' (' + row.id + ') · ' + row.target + ' · ' + row.lat + ', ' + row.lon : '';
+}
+openFace.onchange = resetChoice;
+$('reading').onchange = () => {
+  $('apply-reading').disabled = !choices.some(box => box.checked);
+};
+
+function changeReading(id,arrows,undo) {
+  const {records,changes,source} = survey;
+  const next = records.map(row => row.id === id ? {...row,arrows} : row);
+  try {
+    const text = undo && changes.length === 1 ? source : sheetText(next);
+    fileVersion++;
+    if (undo) changes.pop();
+    else changes.push({id,arrows});
+    survey.records = next;
+    $('sheet').value = text;
+    renderSurvey();
+  } catch (error) {
+    $('visit-error').textContent = error.message;
+  }
+}
+$('apply-reading').onclick = () => {
+  const row = survey?.records.find(r => r.id === openFace.value);
+  const arrows = choices.filter(box => box.checked).map(box => box.value);
+  if (row && !row.arrows.length && arrows.length) changeReading(row.id,arrows,false);
+};
+$('undo-reading').onclick = () => {
+  const last = survey?.changes.at(-1);
+  if (last) changeReading(last.id,[],true);
+};
 $('save-sheet').onclick = () => {
-  if (savedAudit) saveJSON('observation-audit.json',savedAudit);
+  if (survey) saveJSON('observation-audit.json',{version:1,kind:'pin-audit',
+    basis:'Exact coordinates and normalized target. Records remain distinct.',...survey.audit});
+};
+$('save-records').onclick = () => {
+  if (survey) saveText('observations.json',sheetText(survey.records));
 };
