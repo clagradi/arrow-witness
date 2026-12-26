@@ -2,9 +2,15 @@
 
 A temporary venue can have perfectly legible signs and still send visitors in circles. Check the walk, identify which photograph deserves a second look, and test a change before printing anything.
 
-[Walk the public demo](https://clagradi.github.io/arrow-witness/) · [Read a real sign](https://clagradi.github.io/arrow-witness/photos.html) · [Run the image reader](#photo-reader) · [See the method](docs/graph.md)
+[Walk the public demo](https://clagradi.github.io/arrow-witness/) · [Read a real sign](https://clagradi.github.io/arrow-witness/photos.html) · [Check a repeated pin](https://clagradi.github.io/arrow-witness/pin.html) · [Run the image reader](#photo-reader) · [See the method](docs/graph.md)
 
 ![An observed walk returns to the ticket desk at Pier 09. The sign at the east junction points right.](docs/observed.png)
+
+## One pin. Two signs.
+
+[Compare two Ocean Path posts](https://clagradi.github.io/arrow-witness/pin.html). Two public photographs from Acadia share every decimal of their catalog coordinates. Pick an arrow under each photo, or mark either one **Unsure**. Then try combining arrows, copying the first sign and keeping the faces separate. Even a perfect reading can turn into a bad visitor guide when the wrong records are merged.
+
+Add the third post to see why a missing reading should remain open. Use the same check on your own survey file locally. With the optional [local reader](#photo-reader), you can ask for one independent reading per photo after locking yours. [Photo sources, data format and limits](docs/acadia.md).
 
 ## The second reader
 
@@ -79,7 +85,7 @@ npm start
 
 Open [the local server](http://127.0.0.1:4451/). To enable inference, set `NEBIUS_API_KEY` privately in the server process environment before starting. Never put a key into the website, repository or a shared terminal transcript. Open **Inspect reading**, choose an example or a cropped photo, then choose **Send to Nebius**. Each request may incur a charge. Review the draft, select all plausible arrows and confirm. Nothing is sent on page load. Avoid faces and personal data. [Provider setup, limits and failure handling](docs/nebius.md).
 
-**Verification scope.** The direct adapter has been exercised with simulated provider responses. No live Nebius accuracy result is claimed. The illustrated venue signs are synthetic. The four exercise photos are public, independently sourced examples. Confirm real distances, surfaces, clearances and routes with venue staff. The app checks supplied stair flags only. Never use it to certify accessibility or direct emergency travel.
+**Verification scope.** The direct adapter has been exercised with simulated provider responses. No live Nebius accuracy result is claimed. The illustrated venue signs are synthetic. The four single-photo exercises and three Acadia images use public, independently sourced photographs. Confirm real distances, surfaces, clearances and routes with venue staff. The app checks supplied stair flags only. Never use it to certify accessibility or direct emergency travel.
 
 ## How a proposed correction earns its label
 
@@ -104,4 +110,4 @@ The [benchmark](docs/benchmark.md) renders twelve public fixtures and leaves mod
 
 [SignAgent](https://signagent.com/airports/) and [Signplanr](https://signplanr.com/help/maps/detect-signs-from-a-plan) address sign management and plan extraction. [Automatic sign placement](https://www.sciencedirect.com/science/article/pii/S0097849320300248) is an established research problem. This prototype concentrates on the morning before an event, when someone needs to tell a confusing photo from a real conflict between signs and paths, with evidence a volunteer can check on foot.
 
-Built with OpenAI Codex assistance. Original code and venue illustrations are [MIT licensed](LICENSE). The browser bundles local copies of [Archivo](public/fonts/archivo-license.txt) and [IBM Plex Mono](public/fonts/plex-license.txt) under their font licenses and an [icon subset from Lucide](public/lucide-license.txt). The four [photographs](docs/photos.md#credits) retain their own licenses or public-domain status. No runtime analytics or external font requests.
+Built with OpenAI Codex assistance. Original code and venue illustrations are [MIT licensed](LICENSE). The browser bundles local copies of [Archivo](public/fonts/archivo-license.txt) and [IBM Plex Mono](public/fonts/plex-license.txt) under their font licenses and an [icon subset from Lucide](public/lucide-license.txt). The [four gallery photographs](docs/photos.md#credits) retain their own licenses or public-domain status. The [Acadia photographs](docs/acadia.md#public-source-files) by Aislinn Gara Grady, National Park Service, are public domain. No runtime analytics or external font requests.

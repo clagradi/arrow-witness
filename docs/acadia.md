@@ -1,0 +1,71 @@
+# A coordinate can name several approaches
+
+[Try the two photographs](https://clagradi.github.io/arrow-witness/pin.html). Read Ocean Path at each post before comparing. If the grain makes a direction hard to see, choose **Closer**. Mark it **Unsure** if it still needs a second look.
+
+Imagine preparing a visitor guide from a folder of geotagged photographs. A spreadsheet groups photographs by location and destination. Should it keep the first arrow or combine what it found? In this pair, either rule changes what at least one sign says. A survey team can catch that mistake before making a map or printing a replacement.
+
+## Direct observations
+
+All three National Park Service records give exactly **44.3593788146973, −68.2397308349609** for Acadia National Park, Maine. Open the location fields on the records below to check. The captions identify separate approaches. The photo readings are our editorial judgments of the carvings and may be challenged.
+
+| Record | Where the caption places it | What we can see for Ocean Path |
+| --- | --- | --- |
+| [A · Beach overlook](https://npgallery.nps.gov/AssetDetail/18204392-26dc-45d4-bf4d-20ccdf145a67) | By the path near the overlook | Ahead. At high resolution look for two shaft edges, a flat base and a triangular tip under the letters. |
+| [B · Upper post](https://npgallery.nps.gov/AssetDetail/12825a99-8fd6-4eed-8d53-2a2ee6ba7cd3) | Top of the stairs from the upper lot | Right. The left arrow one line above belongs to Beehive. |
+| [C · Foot of the stairs](https://npgallery.nps.gov/AssetDetail/fa6ca475-a235-48bc-9359-fb5f64c44e1b) | Base of the stairs to the upper lot | Open. We can read the words. A split in the timber makes the arrow uncertain. Get a clearer view of this particular face. |
+
+Each picture has its own ID. The pin is a catalog field. The camera positions, distances and connections between photos are unknown. This is a hypothetical import error. We have no evidence of an error in the park’s signage, a guide or a real navigation product.
+
+The [park guide](https://www.nps.gov/places/sand-beach.htm) describes 51 steps on one approach to Ocean Path, separate from the 37 steps down to the beach. The photographs cannot establish all alternatives or prove a route step-free. This exercise provides no navigation advice. No on-site inspection was made.
+
+## Count the changed observations
+
+An association is one arrow on one approach. The reference pair consists of A ahead and B right. The import simulation always uses this disclosed pair, independently of your answer and the optional model.
+
+| Policy | A after import | B after import | Unsupported additions | Losses |
+| --- | --- | --- | ---: | ---: |
+| Combine arrows | Ahead, right | Ahead, right | 2 | 0 |
+| Copy A to B | Ahead | Ahead | 1 | 1 |
+| Keep separate | Ahead | Right | 0 | 0 |
+
+Compare each assigned set with the original on that face. Count additions and omissions independently. An open reading blocks numerical claims about that group. Try **What if a third sign is too worn to read?** and download the three observations. Load that file into **Check your own survey**. The first pair's calculations remain intact and the larger group goes on hold.
+
+These numbers describe a difference in data. They do not measure lost visitors, risk or field accuracy. For the next step, the [three halls exercise](https://clagradi.github.io/arrow-witness/#second-look) tests how a single real sign reading would play out in three explicitly fictional layouts.
+
+## Try a survey of your own
+
+Use **Check your own survey**. A file stays in the browser. The analysis makes no requests, saves no browser state and displays the input as text. The optional JSON download includes your labels and coordinates, so check it before sharing. Reloading clears the page.
+
+```json
+{
+  "version": 1,
+  "observations": [
+    {"id":"foyer","label":"Facing the lobby","target":"Hall 2","lat":0,"lon":0,"arrows":["left"]},
+    {"id":"lift","label":"Facing the lift","target":"Hall 2","lat":0,"lon":0,"arrows":["straight"]}
+  ]
+}
+```
+
+The example is fictional. Use a unique approach ID of up to 48 ASCII letters, digits, hyphens or underscores. Labels and targets take up to 90 characters. A reading is a set drawn from `left`, `straight`, `right` and `back`. An empty list means no reliable reading. The form accepts 1–256 records and up to 256 KiB of UTF-8 JSON. Latitude and longitude must be numbers within their geographic ranges.
+
+Grouping requires equal coordinates **as JavaScript numbers** and an equal destination after trimming, collapsing whitespace and lowercasing. There is no proximity search or rounding step. Nearly identical positions stay separate at the precision of the parsed numbers. A shared location with a different destination is a different group. Repeated groups are classified as matching, different or in need of review. Matching readings alone cannot identify the same sign. The [core](../src/pin-audit.js) never replaces observations.
+
+## Independent readers
+
+For the optional model, follow the [local reader setup](../README.md#photo-reader) and open [the local exercise](http://127.0.0.1:4451/pin.html). Lock both choices. Each press asks Nebius Token Factory for a single independent Nemotron 3.5 Super VL reading. Provider usage can cost money. A request contains the destination and one complete verified medium JPEG. Neither the detail viewport nor your observation, the pin or the other post enters the prompt. The higher-resolution files are only used by the viewer. The app does not ask a model to merge data, infer a route or review your own survey.
+
+You can request A and B in either order. The comparison identifies missing readings and differences without replacing your observations. The saved comparison records separate responses, public photo hashes, provider and model identifiers, and the three hypothetical imports. The model transcript, visual explanation and photo bytes stay out of the report. A reset discards drafts and cancels outstanding work in the client. A request already delivered to a provider may still be billed. The browser test uses a simulated transport. No live Nebius result is claimed here.
+
+As a lexical control, Apple Vision revision 3 returned zero text observations on each of the three full medium JPEGs. We ran C and B once, then added A in a separate run with identical settings. Accurate mode, English and German, one best candidate, no vocabulary, language correction, resizing, crop or text hints. See the [original observation lists and settings](acadia-ocr.json). This small result measures text extraction alone. It says nothing about arrow recognition or relative model performance.
+
+## Public source files
+
+All five files are unmodified NPGallery renditions. **NPS Photo by Aislinn Gara Grady**, National Park Service. Each linked catalog record lists public domain, full granting rights. The application adds a removable outline when reviewing the photographs. It does not change the stored images. No affiliation or endorsement is implied.
+
+| File | Dimensions | SHA-256 |
+| --- | --- | --- |
+| [acadia-path.jpg](https://npgallery.nps.gov/GetAsset/18204392-26dc-45d4-bf4d-20ccdf145a67/proxymdres.jpg) | 1512 × 1006 | `7e922412c8c144edc83f7682b7e2ee27398f71fa885a6e3527ad75d43e7b50d6` |
+| [acadia-path-full.jpg](https://www.nps.gov/npgallery/GetAsset/18204392-26dc-45d4-bf4d-20ccdf145a67/proxy/hires) | 3024 × 2012 | `b1689272ff4c3c0f03ede8bb9c18dc8fc57ed34fba9e239d85b33c74e285f792` |
+| [acadia-upper.jpg](https://npgallery.nps.gov/GetAsset/12825a99-8fd6-4eed-8d53-2a2ee6ba7cd3/proxymdres.jpg) | 1512 × 1006 | `d419bb1304b7df7f609afc0520e50f401c673baecf72648e12278d050fe9efd0` |
+| [acadia-upper-full.jpg](https://www.nps.gov/npgallery/GetAsset/12825a99-8fd6-4eed-8d53-2a2ee6ba7cd3/proxy/hires) | 3024 × 2012 | `4f0a637340fa723945597c36b7851e240c112c480f75b5dbe9d98548d6425fbd` |
+| [acadia-lower.jpg](https://npgallery.nps.gov/GetAsset/fa6ca475-a235-48bc-9359-fb5f64c44e1b/proxymdres.jpg) | 1006 × 1512 | `4cace717c011f72d67a239c4279c91699fe6c0ed1b16092ef31f6a1ed973b034` |

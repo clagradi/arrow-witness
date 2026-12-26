@@ -1,3 +1,4 @@
+import { photoData } from './photo-data.js';
 import { PHOTOS, PHOTO_CASES } from './photos.js';
 import { RECORDED_OCR } from './ocr.js';
 import { canonical, routeProbe } from './probe.js';
@@ -250,19 +251,6 @@ byId('next').onclick = () => {
   else newCard(true);
 };
 
-async function photoData(photo) {
-  const res = await fetch(photo.file, { redirect: 'error', credentials: 'omit' });
-  if (!res.ok) throw Error();
-  const bytes = await res.arrayBuffer();
-  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
-  if (Array.from(digest, n => n.toString(16).padStart(2, '0')).join('') !== photo.sha256) throw Error();
-  return new Promise((resolve, reject) => {
-    const file = new FileReader();
-    file.onload = () => resolve(file.result);
-    file.onerror = reject;
-    file.readAsDataURL(new Blob([bytes], {type:'image/jpeg'}));
-  });
-}
 byId('ask').onclick = async () => {
   const row = records.at(-1);
   if (!connected || !locked || busy || row?.model) return;

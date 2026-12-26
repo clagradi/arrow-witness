@@ -1,0 +1,142 @@
+{
+  "task": "Full-image lexical control only. No arrow classification.",
+  "captures": [
+    {
+      "settings": {
+        "automaticallyDetectsLanguage": false,
+        "candidateCount": 1,
+        "customWords": [],
+        "engine": "Apple Vision VNRecognizeTextRequest",
+        "imagePreprocessing": "none",
+        "minimumTextHeight": 0,
+        "ordering": "Vision returned observation order",
+        "osVersion": "Version 27.3 (Build 26C62)",
+        "recognitionLanguages": [
+          "en-US",
+          "de-DE"
+        ],
+        "recognitionLevel": "accurate",
+        "regionOfInterest": "full image (engine default)",
+        "revision": 3,
+        "startedAtUTC": "2026-12-26T10:06:54Z",
+        "supportedRecognitionLanguages": [
+          "en-US",
+          "fr-FR",
+          "it-IT",
+          "de-DE",
+          "es-ES",
+          "pt-BR",
+          "zh-Hans",
+          "zh-Hant",
+          "yue-Hans",
+          "yue-Hant",
+          "ko-KR",
+          "ja-JP",
+          "ru-RU",
+          "uk-UA",
+          "th-TH",
+          "vi-VT",
+          "ar-SA",
+          "ars-SA",
+          "tr-TR",
+          "id-ID",
+          "cs-CZ",
+          "da-DK",
+          "nl-NL",
+          "no-NO",
+          "nn-NO",
+          "nb-NO",
+          "ms-MY",
+          "pl-PL",
+          "ro-RO",
+          "sv-SE",
+          "fi-FI",
+          "hi-IN",
+          "mr-IN"
+        ],
+        "usesLanguageCorrection": false
+      },
+      "shots": [
+        {
+          "file": "lower.jpg",
+          "lines": [],
+          "photo": "lower",
+          "requestCount": 1,
+          "sha256": "4cace717c011f72d67a239c4279c91699fe6c0ed1b16092ef31f6a1ed973b034"
+        },
+        {
+          "file": "upper.jpg",
+          "lines": [],
+          "photo": "upper",
+          "requestCount": 1,
+          "sha256": "d419bb1304b7df7f609afc0520e50f401c673baecf72648e12278d050fe9efd0"
+        }
+      ]
+    },
+    {
+      "settings": {
+        "automaticallyDetectsLanguage": false,
+        "candidateCount": 1,
+        "customWords": [],
+        "engine": "Apple Vision VNRecognizeTextRequest",
+        "imagePreprocessing": "none",
+        "minimumTextHeight": 0,
+        "ordering": "Vision returned observation order",
+        "osVersion": "Version 27.3 (Build 26C62)",
+        "recognitionLanguages": [
+          "en-US",
+          "de-DE"
+        ],
+        "recognitionLevel": "accurate",
+        "regionOfInterest": "full image (engine default)",
+        "revision": 3,
+        "startedAtUTC": "2026-12-26T10:08:04Z",
+        "supportedRecognitionLanguages": [
+          "en-US",
+          "fr-FR",
+          "it-IT",
+          "de-DE",
+          "es-ES",
+          "pt-BR",
+          "zh-Hans",
+          "zh-Hant",
+          "yue-Hans",
+          "yue-Hant",
+          "ko-KR",
+          "ja-JP",
+          "ru-RU",
+          "uk-UA",
+          "th-TH",
+          "vi-VT",
+          "ar-SA",
+          "ars-SA",
+          "tr-TR",
+          "id-ID",
+          "cs-CZ",
+          "da-DK",
+          "nl-NL",
+          "no-NO",
+          "nn-NO",
+          "nb-NO",
+          "ms-MY",
+          "pl-PL",
+          "ro-RO",
+          "sv-SE",
+          "fi-FI",
+          "hi-IN",
+          "mr-IN"
+        ],
+        "usesLanguageCorrection": false
+      },
+      "shots": [
+        {
+          "file": "path.jpg",
+          "lines": [],
+          "photo": "path",
+          "requestCount": 1,
+          "sha256": "7e922412c8c144edc83f7682b7e2ee27398f71fa885a6e3527ad75d43e7b50d6"
+        }
+      ]
+    }
+  ]
+}
