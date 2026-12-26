@@ -1,5 +1,6 @@
 node_modules/
 dist/
+field-copy/
 .env*
 .DS_Store
 test-results/

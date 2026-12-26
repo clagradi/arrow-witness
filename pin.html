@@ -50,7 +50,10 @@
     <div class="pair" id="pair"></div>
     <div class="action" id="choice-bar">
       <p id="count" role="status">Choose one answer under each photo.</p>
-      <button class="primary" id="lock" disabled>Compare readings <span aria-hidden="true">→</span></button>
+      <div class="reading-actions">
+        <button class="outline" id="pass-device" disabled>Pass this screen</button>
+        <button class="primary" id="lock" disabled>Compare readings <span aria-hidden="true">→</span></button>
+      </div>
     </div>
     <p id="image-error" role="alert"></p>
   </section>
@@ -184,6 +187,51 @@
     </div>
   </details>
 </main>
-<footer class="wrap"><p>Use a separate ID for each approach. Verify routes in person.</p><a href="https://github.com/clagradi/arrow-witness/blob/main/docs/acadia.md" target="_blank" rel="noopener noreferrer">Method &amp; sources ↗</a></footer>
+<dialog id="device-handoff" aria-labelledby="device-title" aria-describedby="device-copy">
+  <div class="device-card">
+    <svg class="postcards" viewBox="0 0 480 156" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <path id="spruce" d="m0 0-7 17h4l-8 13h5l-10 15h13v9h5v-9h13L6 30h5L3 17h4Z"/>
+      </defs>
+      <g transform="translate(9 17) rotate(-5 106 60)">
+        <rect x="4" y="6" width="207" height="118" rx="7" fill="#172d31"/>
+        <rect x="1" y="2" width="207" height="118" rx="7" stroke="#172d31" stroke-width="2.5" fill="#f3f4ef"/>
+        <path d="M3 112 89 53q15-9 30 0l87 59" stroke="#738e85" stroke-width="2"/>
+        <path d="M2 12 95 78q10 6 20 0l92-66" stroke="#172d31" stroke-width="2.5" fill="#cfe2d7"/>
+        <circle cx="105" cy="73" r="20" fill="#ffdc4c" stroke="#172d31" stroke-width="2.5"/>
+        <path d="m100 69 6-5v18" stroke="#172d31" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <g transform="translate(231 18) rotate(4 118 59)">
+        <rect x="4" y="5" width="235" height="118" rx="7" fill="#172d31"/>
+        <rect width="235" height="118" rx="7" fill="#fffefa" stroke="#172d31" stroke-width="2.5"/>
+        <path fill="#dbece8" d="M9 10h217v98H9z"/>
+        <circle cx="174" cy="40" r="21" fill="#ffdc4c"/>
+        <path d="m9 56 48-29 17 10 5-3 15 13 14-8 18 9 23 14h77v46H9Z" fill="#90bcaa"/>
+        <path d="m9 47 28 5 10 7 28-2 18 12 32 5 14 8H9Z" fill="#14654e"/>
+        <path d="M9 77h217v31H9Z" fill="#427b7c"/>
+        <path d="M153 82h36m-27 5h42m-76 6h32m8 6h19M75 85H45m41 7H56m64 9h-18" stroke-width="2" stroke="#fffefa"/>
+        <g fill="#172d31">
+          <path d="M9 61q47 14 56 29l48 18H9Zm217 3-27 16 6 6-26 22h47Z"/>
+          <use href="#spruce" x="30" y="16"/><use href="#spruce" transform="translate(52 38) scale(.8)"/>
+          <use href="#spruce" x="210" y="24"/><use href="#spruce" transform="translate(194 51) scale(.6)"/>
+        </g>
+      </g>
+    </svg>
+    <p class="meta" id="device-step">Two readers · One screen</p>
+    <h2 id="device-title" tabindex="-1">Hide your choices?</h2>
+    <p id="device-copy">Keep your two readings hidden while someone else reads the photographs. Compare only after they have chosen. Your choices stay in this tab until you start over or close it.</p>
+    <p id="device-error" role="alert"></p>
+    <div id="device-confirm" class="device-actions">
+      <button id="hide-device" class="primary">Hide choices and pass</button>
+      <button id="cancel-device" class="outline">Keep reading</button>
+    </div>
+    <div id="device-ready" hidden>
+      <button id="begin-device" class="primary">Start my reading</button>
+      <button id="finish-device" class="inline">Discard the first reading and read solo</button>
+    </div>
+  </div>
+</dialog>
+<footer class="wrap"><p>Use a separate ID for each approach. Verify routes in person.</p>
+  <a id="take-offline" href="https://github.com/clagradi/arrow-witness/releases/download/v0.7.0/Arrow-Witness.html" rel="noopener noreferrer">Offline copy · 11 MB</a><a href="https://github.com/clagradi/arrow-witness/blob/main/docs/acadia.md" target="_blank" rel="noopener noreferrer">Method &amp; sources ↗</a></footer>
 </body>
 </html>

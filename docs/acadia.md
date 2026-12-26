@@ -4,6 +4,22 @@
 
 Imagine preparing a visitor guide from a folder of geotagged photographs. A spreadsheet groups photographs by location and destination. Should it keep the first arrow or combine what it found? In this pair, either rule changes what at least one sign says. A survey team can catch that mistake before making a map or printing a replacement.
 
+## Two readers at one table
+
+Read the two signs first. **Pass this screen** appears next to **Compare readings**. Choose **Hide choices and pass**. Wait until you see the handoff page before you give someone the device. The viewer checks the catalog photographs and clears the previous zoom, selections and visible results. If a photograph fails to load, the first reader keeps their answers and can try again.
+
+The next person presses **Start my reading**. They can choose **Unsure** on either sign. **Compare readings** opens the two sets of choices, the editor markings and any questions for review. Try **Inspect B** if you disagree. Use **Save both readings** to keep a record. The original choices survive a recheck, and the export labels the first source as `device`.
+
+The first reading is held in the open page’s memory. The app writes neither a link nor a saved file during the handoff. Closing or refreshing the tab loses unsaved choices. This is a courtesy between readers, not a way to prove they worked independently. Anyone can inspect their own browser. If a survey is open further down, its contents remain on that page too. Use a fresh tab for a shared device.
+
+## Without a network
+
+Download [Arrow-Witness.html](https://github.com/clagradi/arrow-witness/releases/download/v0.7.0/Arrow-Witness.html) before leaving. Open the saved file in a current desktop browser. If a phone's file preview cannot run JavaScript, use [the regular page](https://clagradi.github.io/arrow-witness/pin.html) while online. The single file contains five JPEGs, fonts, licenses, and the Acadia comparison and survey tools. It has no model service. External source pages and the web link for a distant reader need a connection.
+
+On two offline laptops, **Save comparison** on one and move the JSON file to the other. The second reader chooses **Open a saved comparison** before starting. The [practice file](https://github.com/clagradi/arrow-witness/releases/download/v0.7.0/Practice-Reader.json) has the same two scripted choices as **Try a practice partner**. It is an example of a file transfer. No person or model supplied the practice answers.
+
+To reproduce the file from this tag with Node 22 or later, run `npm ci` and `npm run build:field`. In `field-copy`, run `shasum -a 256 -c SHA256SUMS` to check both files. After installing the Playwright Chromium and WebKit browsers, `npm run test:field` exercises the saved file with networking disabled, including transfer between browser engines and an uncertain reading.
+
 ## A second reader at the same pin
 
 1. Read both posts. **Invite a second reader** gives you a link to send, or you can share the JSON from **Save comparison**. For a solo test, [try the practice partner](https://clagradi.github.io/arrow-witness/pin.html#second=practice). That reader is a fixed example.

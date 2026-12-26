@@ -10,7 +10,16 @@ A temporary venue can have perfectly legible signs and still send visitors in ci
 
 [Compare two Ocean Path posts](https://clagradi.github.io/arrow-witness/pin.html). Two public photographs from Acadia share every decimal of their catalog coordinates. Pick an arrow under each photo, or mark either one **Unsure**. Then try combining arrows, copying the first sign and keeping the faces separate. Even a perfect reading can turn into a bad visitor guide when the wrong records are merged.
 
+**Two people, one screen.** Pick one arrow under each photo. Press **Pass this screen** before comparing and hand the device over when the photos disappear. The second reader starts fresh. Only then can you see the two readings side by side. [Download the offline edition](https://github.com/clagradi/arrow-witness/releases/download/v0.7.0/Arrow-Witness.html) for a laptop with no connection. It opens directly in a modern desktop browser.
+
 [Read with a practice partner](https://clagradi.github.io/arrow-witness/pin.html#second=practice). You can get the same total and still disagree about which way to turn. Choose both arrows before you see what the first reader picked. Inspect a disputed post, add a separate note and download the two original readings alongside your recheck. To try it with someone you know, use **Invite a second reader** after your first pass. Or choose **Acadia · two posts** in the field case menu to keep your walk open.
+
+<details>
+<summary>See an example handoff and the two answers</summary>
+
+![One reader chooses left on post B. A postcard hides the reading while the screen changes hands. The second reader chooses right. Both counted two arrows.](docs/handoff.png)
+
+</details>
 
 Add the third post to see why a missing reading should remain open. Use **Check your own survey** on a local file. Save an audit, reopen it in a different browser and record an unreadable face after a return visit. The next reader gets fresh counts from the observations and can undo the new reading. With the optional [local reader](#photo-reader), you can ask for one independent reading per photo after locking yours. [Photo sources, data format and limits](docs/acadia.md).
 
@@ -100,9 +109,10 @@ Open [the local server](http://127.0.0.1:4451/). To enable inference, set `NEBIU
 
 ```sh
 npm ci
-npx playwright install chromium
+npx playwright install chromium webkit
 npm test
 npm run test:browser
+npm run test:field
 npm run benchmark -- --sheet
 ```
 

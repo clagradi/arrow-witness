@@ -256,3 +256,24 @@ footer a{font-weight:655}
 #recheck-message:not(:empty){font-size:.92rem;margin:11px 0;color:var(--muted)}
 @media(max-width:740px){.recheck-note{font-size:.9rem;padding-inline:8px}#face-editor .choices{gap:4px}#face-editor .choice{padding-inline:1px}}
 @media print{#face-editor,#recheck-message{display:none}}
+
+/* Hide the first choices before the device changes hands. */
+.reading-actions,.device-actions{display:flex;flex-wrap:wrap;gap:9px;justify-content:flex-end}
+#choice-bar{flex-wrap:wrap}
+#device-handoff{margin:auto;inset:0;width:min(560px,calc(100% - 32px));max-width:none;max-height:calc(100dvh - 32px);border:1px solid var(--border);border-radius:11px;padding:clamp(22px,5vw,36px);color:var(--ink);background:var(--paper)}
+#device-handoff::backdrop{background:#172d31e8}
+#device-handoff h2{margin:12px 0 15px;font-size:clamp(1.7rem,5vw,2.4rem)}
+#device-copy{max-width:48ch;color:#354b4a}
+#device-error:not(:empty){margin-top:14px;color:var(--red)}
+.device-actions{justify-content:flex-start;margin-top:24px}
+#device-handoff[open][data-stage="ready"]{width:100%;height:100%;max-height:none;max-width:none;border:0;border-radius:0;display:grid;place-items:center;padding:clamp(22px,7vw,72px);overflow-y:auto}
+.device-card{width:100%;max-width:520px;min-width:0}
+.postcards{display:none}
+@media(min-height:580px){
+  #device-handoff[data-stage="ready"] .postcards{display:block;width:min(100%,390px);height:auto;margin:0 0 clamp(16px,4.4vh,40px)}
+}
+footer #take-offline{display:inline-block;flex-shrink:0;margin-right:14px;padding-block:9px}
+#device-ready{margin-top:26px}
+#device-ready button{display:flex;margin-top:12px}
+@media(max-width:740px){.reading-actions{width:100%;display:grid;grid-template-columns:1fr}.reading-actions button{width:100%}.device-actions{flex-direction:column}.device-actions button{width:100%}}
+@media print{#device-handoff{display:none!important}}

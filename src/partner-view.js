@@ -5,7 +5,7 @@ import { verifiedPhotoBytes } from './photo-data.js';
 const $ = id => document.getElementById(id);
 const exercise = 'https://clagradi.github.io/arrow-witness/pin.html';
 const labels = {
-  link: 'Another reader', file: 'Saved comparison', practice: 'Practice partner',
+  link: 'Another reader', file: 'Saved comparison', practice: 'Practice partner', device: 'Two readers on one screen',
 };
 const reasons = {
   open:'Reading open', different:'Readers differ', disputed:'Check against editor', match:'All agree',
@@ -33,7 +33,7 @@ function explanation(result) {
   return 'Both readers and the editor agree on each face. Combining the records would still put an extra arrow on each post.';
 }
 
-export function setupPartner({el,arrow,words,saveJSON,answers,isLocked,inspect,refreshCount}) {
+export function setupPartner({el,arrow,words,saveJSON,answers,isLocked,inspect,refreshCount,resetReadings}) {
   let partner = null;
   let checking = null;
   let shareGeneration = 0;
@@ -53,7 +53,7 @@ export function setupPartner({el,arrow,words,saveJSON,answers,isLocked,inspect,r
     status('');
   }
   async function load(hash, file) {
-    if (isLocked() || checking || partner) return;
+    if (isLocked() || checking || partner || handoff.open) return;
     $('partner-error').textContent = '';
     const controller = new AbortController();
     checking = controller;
@@ -75,7 +75,7 @@ export function setupPartner({el,arrow,words,saveJSON,answers,isLocked,inspect,r
       if (checking !== controller) return;
       controller.abort();
       $('partner-error').textContent = validData ?
-        'Could not verify both photographs. Try again online or read solo.' :
+        'Could not verify both photographs. Reopen the exercise or read solo.' :
         file ? 'Choose an Acadia comparison saved here, up to 64 KiB. Open observation sheets under “Check your own survey”.' :
           'This comparison link is incomplete or out of date. Ask for a new link or read solo.';
     } finally {
@@ -90,7 +90,7 @@ export function setupPartner({el,arrow,words,saveJSON,answers,isLocked,inspect,r
   function openLink() {
     if (!/^#second(?:=|$|[&#])/.test(location.hash)) return;
     // Never swap another reader into a comparison that has already started.
-    if (isLocked() || checking || partner) return;
+    if (isLocked() || checking || partner || handoff.open) return;
     load(location.hash);
   }
   window.addEventListener('hashchange',openLink);
@@ -104,6 +104,97 @@ export function setupPartner({el,arrow,words,saveJSON,answers,isLocked,inspect,r
   $('partner-exit').onclick = () => {
     forget();
     $('practice').focus({preventScroll:true});
+  };
+
+  const handoff = $('device-handoff');
+  let handoffStage = '';
+  const canPass = () => !partner && !checking && !isLocked() && !handoff.open;
+  function leaveHandoff() {
+    if (handoffStage === 'ready') return;
+    checking?.abort();
+    checking = null;
+    handoffStage = '';
+    handoff.close();
+    $('device-error').textContent = '';
+    status('');
+    $('pass-device').focus({preventScroll:true});
+  }
+  $('pass-device').onclick = () => {
+    if (!canPass() || answers.some(value => !value)) return;
+    handoffStage = 'confirm';
+    handoff.dataset.stage = handoffStage;
+    $('device-step').textContent = 'Two readers · One screen';
+    $('device-title').textContent = 'Hide your choices?';
+    $('device-copy').textContent = 'Keep your two readings hidden while someone else reads the photographs. Compare only after they have chosen. Your choices stay in this tab until you start over or close it.';
+    $('device-error').textContent = '';
+    $('hide-device').disabled = false;
+    $('hide-device').textContent = 'Hide choices and pass';
+    $('device-confirm').hidden = false;
+    $('device-ready').hidden = true;
+    handoff.showModal();
+    $('device-title').focus({preventScroll:true});
+    refreshCount();
+  };
+  $('cancel-device').onclick = leaveHandoff;
+  handoff.addEventListener('cancel',event => {
+    event.preventDefault();
+    leaveHandoff();
+  });
+  $('hide-device').onclick = async () => {
+    if (handoffStage !== 'confirm' || partner || checking || isLocked() || answers.some(value => !value)) return;
+    const first = answers.map(value => [...value]);
+    const controller = new AbortController();
+    checking = controller;
+    $('hide-device').disabled = true;
+    $('hide-device').textContent = 'Checking photographs…';
+    $('device-error').textContent = '';
+    refreshCount();
+    try {
+      const signal = AbortSignal.any([controller.signal,AbortSignal.timeout(12_000)]);
+      await Promise.all(posts.slice(0,2).map(p => verifiedPhotoBytes(p,signal)));
+      if (checking !== controller || handoffStage !== 'confirm' || isLocked()) return;
+      // Reset the visible choices and zoom before another reader receives the screen.
+      resetReadings();
+      partner = {kind:'device',answers:first,drafts:[null,null]};
+      checking = null;
+      status('Your turn. The first reading stays hidden until you compare.');
+      handoffStage = 'ready';
+      handoff.dataset.stage = handoffStage;
+      $('device-step').textContent = 'Reader 2';
+      $('device-title').textContent = 'Your turn';
+      $('device-copy').textContent = 'Look for Ocean Path on both signs. Choose Unsure if you can’t read an arrow. You’ll see the first reader’s choices after you compare.';
+      $('device-confirm').hidden = true;
+      $('device-ready').hidden = false;
+      handoff.scrollTop = 0;
+      $('device-title').focus({preventScroll:true});
+    } catch {
+      if (checking !== controller) return;
+      controller.abort();
+      $('device-error').textContent = 'Could not check both photographs. Your choices are unchanged. Keep reading or try again.';
+    } finally {
+      if (checking === controller) {
+        checking = null;
+        if (handoffStage === 'confirm') {
+          $('hide-device').disabled = false;
+          $('hide-device').textContent = 'Hide choices and pass';
+        }
+      }
+      refreshCount();
+    }
+  };
+  function beginSecond() {
+    if (handoffStage !== 'ready') return;
+    handoffStage = '';
+    handoff.close();
+    window.scrollTo(0,0);
+    $('pair').querySelector('.choice').focus({preventScroll:true});
+    refreshCount();
+  }
+  $('begin-device').onclick = beginSecond;
+  $('finish-device').onclick = () => {
+    if (handoffStage !== 'ready') return;
+    forget();
+    beginSecond();
   };
 
   function closeInvite() {
@@ -206,7 +297,7 @@ export function setupPartner({el,arrow,words,saveJSON,answers,isLocked,inspect,r
     const heading = el('h3');
     heading.append(el('b','',site.letter),site.caption);
     const trio = el('div','face-choices');
-    trio.append(reading(partner.kind === 'practice' ? 'Practice' : 'First reader',row.first),
+    trio.append(reading(partner.kind === 'practice' ? 'Practice' : partner.kind === 'device' ? 'Reader 1' : 'First reader',row.first),
       reading('You',row.second),reading('Editor',row.editor));
     const action = el('div','face-check');
     action.append(el('span','',reasons[row.status]));
@@ -241,6 +332,7 @@ export function setupPartner({el,arrow,words,saveJSON,answers,isLocked,inspect,r
     $('invite-caption').textContent = 'Pass on my original choices';
     $('compare-copy').textContent = partner.kind === 'practice' ?
       'The first reading is a practice example. Compare each arrow with the carving highlighted above.' :
+      partner.kind === 'device' ? 'Both of you read the same two photographs on this device. Compare your choices with the highlighted carvings.' :
       'Both photographs match the catalog files. The first reading is anonymous. A matching photo cannot verify who read it.';
     result.rows.forEach(showFace);
     updateReview();
@@ -270,5 +362,5 @@ export function setupPartner({el,arrow,words,saveJSON,answers,isLocked,inspect,r
     $('save-both').onclick = null;
     for (const id of ['previous-model','reader-totals','total-note','outcome','compare-copy']) $(id).textContent = '';
   }
-  return {waiting: () => !!checking, openLink, reveal, reset};
+  return {waiting: () => !!checking, hasPartner: () => !!partner, canPass, openLink, reveal, reset};
 }
