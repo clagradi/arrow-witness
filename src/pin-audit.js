@@ -1,16 +1,20 @@
 const DIRECTIONS = ['left', 'straight', 'right', 'back'];
 const MAX_RECORDS = 256;
 const MAX_BYTES = 256 * 1024;
+const MAX_AUDIT_BYTES = 1024 * 1024;
 const RECORD_KEYS = ['id', 'label', 'target', 'lat', 'lon', 'arrows'];
+const GROUP_KEYS = ['lat', 'lon', 'target', 'observations', 'status', 'merged',
+  'added', 'firstLost', 'firstAdded'];
+const SUMMARY_KEYS = ['observations', 'groups', 'repeated', 'split', 'review', 'added'];
 const CONTROLS = /[\u0000-\u001f\u007f-\u009f]/u;
 
-function exactObject(value, keys, context) {
+function exactObject(value, keys, context, requireAll = true) {
   if (!value || typeof value !== 'object' || Array.isArray(value)
     || ![Object.prototype, null].includes(Object.getPrototypeOf(value))) {
     throw new TypeError(`${context} must be an object.`);
   }
   const actual = Reflect.ownKeys(value);
-  if (actual.length !== keys.length || actual.some(key => !keys.includes(key))) {
+  if ((requireAll && actual.length !== keys.length) || actual.some(key => !keys.includes(key))) {
     throw new TypeError(`${context} has missing or unexpected keys.`);
   }
 }
@@ -71,6 +75,66 @@ export function parsePinSheet(text) {
   exactObject(sheet, ['version', 'observations'], 'Pin sheet');
   if (sheet.version !== 1) throw new TypeError('Unsupported pin sheet version.');
   return validatedObservations(sheet.observations);
+}
+
+/** Recover observations only; saved audit decisions are never authoritative. */
+export function readPinDocument(text) {
+  if (typeof text !== 'string' || new TextEncoder().encode(text).byteLength > MAX_AUDIT_BYTES) {
+    throw new TypeError(`Pin document must be text of at most ${MAX_AUDIT_BYTES} UTF-8 bytes.`);
+  }
+  let document;
+  try {
+    document = JSON.parse(text);
+  } catch {
+    throw new TypeError('Pin document must contain valid JSON. Sheets are limited to 256 KiB and audits to 1 MiB.');
+  }
+  const reopened = document !== null && typeof document === 'object'
+    && !Array.isArray(document) && document.kind === 'pin-audit';
+  let records;
+  if (!reopened) {
+    records = parsePinSheet(text);
+  } else {
+    exactObject(document, ['version', 'kind', 'basis', 'groups', 'summary'], 'Pin audit');
+    if (document.version !== 1) throw new TypeError('Unsupported pin audit version.');
+    // Older counters may be missing or stale, but new metadata is not accepted.
+    exactObject(document.summary, SUMMARY_KEYS, 'Pin audit summary', false);
+    if (!Array.isArray(document.groups) || !document.groups.length
+      || document.groups.length > MAX_RECORDS) {
+      throw new TypeError(`Pin audit groups must contain 1–${MAX_RECORDS} non-empty groups.`);
+    }
+    const observations = [];
+    for (const [index, group] of document.groups.entries()) {
+      const context = `Pin audit group ${index + 1}`;
+      exactObject(group, GROUP_KEYS, context);
+      if (!Array.isArray(group.observations) || !group.observations.length
+        || group.observations.length > MAX_RECORDS) {
+        throw new TypeError(`${context} observations must contain 1–${MAX_RECORDS} records.`);
+      }
+      if (observations.length + group.observations.length > MAX_RECORDS) {
+        throw new TypeError(`Pin audit must contain at most ${MAX_RECORDS} observations in total.`);
+      }
+      observations.push(...group.observations);
+    }
+    records = validatedObservations(observations);
+  }
+  // Normalization can expand Unicode lowercase text beyond the sheet's limits.
+  // Validate the actual compact sheet the editor will receive, not just its input.
+  try {
+    parsePinSheet(JSON.stringify({ version: 1, observations: records }));
+  } catch (error) {
+    throw new TypeError(`Recovered observations cannot form a valid 256 KiB pin sheet. ${error.message}`);
+  }
+  return { records, reopened };
+}
+
+/** Serialize an editable, reimportable sheet, including when indentation would exceed the limit. */
+export function sheetText(records) {
+  const sheet = { version:1, observations:records };
+  const formatted = JSON.stringify(sheet, null, 2) + '\n';
+  const text = new TextEncoder().encode(formatted).byteLength <= MAX_BYTES
+    ? formatted : JSON.stringify(sheet);
+  parsePinSheet(text);
+  return text;
 }
 
 /** Compare recorded arrow sets without inferring routes or merging observations. */
