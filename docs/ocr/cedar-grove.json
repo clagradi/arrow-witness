@@ -1,0 +1,28 @@
+{
+  "file" : "public/signs/cedar-grove.jpg",
+  "lines" : [
+    {
+      "confidence" : 1,
+      "text" : "Bouckaert Farms"
+    },
+    {
+      "confidence" : 1,
+      "text" : "Cochran Mill Park"
+    },
+    {
+      "confidence" : 1,
+      "text" : "La Hacienda B&B"
+    },
+    {
+      "confidence" : 1,
+      "text" : "Campbellton Park"
+    },
+    {
+      "confidence" : 1,
+      "text" : "Red Clover Farm"
+    }
+  ],
+  "photo" : "cedar-grove",
+  "requestCount" : 1,
+  "sha256" : "1ba8fbdc51ce5c00efeec436cb151cc841ab11063bef0d77bfc37740d105abf9"
+}

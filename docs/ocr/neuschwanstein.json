@@ -1,0 +1,52 @@
+{
+  "file" : "public/signs/neuschwanstein.jpg",
+  "lines" : [
+    {
+      "confidence" : 1,
+      "text" : "Zum Schloßrestaurant mit Sonnenterrasse"
+    },
+    {
+      "confidence" : 1,
+      "text" : "To the terrasse - restaurant"
+    },
+    {
+      "confidence" : 1,
+      "text" : "5 min."
+    },
+    {
+      "confidence" : 1,
+      "text" : "Kürzester Weg zum"
+    },
+    {
+      "confidence" : 1,
+      "text" : "Shortest way to the"
+    },
+    {
+      "confidence" : 1,
+      "text" : "Sin Hohenschwarigau"
+    },
+    {
+      "confidence" : 1,
+      "text" : "20 min."
+    },
+    {
+      "confidence" : 1,
+      "text" : "Marienbrücke über der Pöllatschlucht"
+    },
+    {
+      "confidence" : 1,
+      "text" : "20 min."
+    },
+    {
+      "confidence" : 1,
+      "text" : "Pferdekutschen nach Hohenschwangau"
+    },
+    {
+      "confidence" : 1,
+      "text" : "Horse coaches to Hohenschwangau 5 in."
+    }
+  ],
+  "photo" : "neuschwanstein",
+  "requestCount" : 1,
+  "sha256" : "70216a8d785d199dcfaa0d6943283b45e1443fa5f93d3a36c2796d2c2c2ed86c"
+}

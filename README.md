@@ -16,6 +16,8 @@ To try this around a table, [download the kit](https://github.com/clagradi/arrow
 
 [Look for Longmire](https://clagradi.github.io/arrow-witness/photos.html) on an actual trail sign. Record the arrows before revealing the reference. Then try the same reading at a fictional junction where a missed arrow can hide a loop. The photograph shows what is printed. The junction illustrates what can go wrong during an audit.
 
+After checking your answer, expand **What did the text reader see?** A [local OCR experiment](docs/ocr/README.md) found Longmire on lines 7 and 11. Neither text line carried the arrow. The photos are still needed to see the two opposite directions.
+
 The exercise contains twelve questions on four photographs, including two missing destinations. When running locally with a configured reader, choose **Read once with Nebius** after locking an answer. The model gets the whole JPEG and the destination, without the volunteer’s choice, zoom box, reference or route. [Photographs, rights and method](docs/photos.md) · [Run the separate photo benchmark](docs/field-benchmark.md).
 
 ## Try it at Pier 09

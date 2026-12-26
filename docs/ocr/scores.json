@@ -1,0 +1,166 @@
+{
+  "normalization": "NFKC; lowercase; non-alphanumeric runs to single spaces; trim; whole-word contiguous target match",
+  "unicodeVersion": "17.0.0",
+  "summary": {
+    "singleLineMatch": {
+      "presentLabelsMatched": 10,
+      "presentLabelsTotal": 10,
+      "absentLabelsMatchedFalsePositives": 0,
+      "absentLabelsTotal": 2,
+      "absentLabelsRejected": 2
+    },
+    "concatenatedLinesMatch": {
+      "presentLabelsMatched": 10,
+      "presentLabelsTotal": 10,
+      "absentLabelsMatchedFalsePositives": 0,
+      "absentLabelsTotal": 2,
+      "absentLabelsRejected": 2
+    }
+  },
+  "recognizedLineCount": 54,
+  "linesContainingExplicitDirectionalArrowGlyph": 0,
+  "arrowLines": [],
+  "cases": [
+    {
+      "case": "field-01",
+      "photo": "wonderland",
+      "target": "Longmire",
+      "normalizedTarget": "longmire",
+      "labelPresent": true,
+      "singleLineMatch": true,
+      "concatenatedLinesMatch": true,
+      "matchingLineIndicesZeroBased": [
+        6,
+        10
+      ]
+    },
+    {
+      "case": "field-02",
+      "photo": "neuschwanstein",
+      "target": "Marienbrücke",
+      "normalizedTarget": "marienbrücke",
+      "labelPresent": true,
+      "singleLineMatch": true,
+      "concatenatedLinesMatch": true,
+      "matchingLineIndicesZeroBased": [
+        7
+      ]
+    },
+    {
+      "case": "field-03",
+      "photo": "mg-cyclists",
+      "target": "Hauptbahnhof",
+      "normalizedTarget": "hauptbahnhof",
+      "labelPresent": true,
+      "singleLineMatch": true,
+      "concatenatedLinesMatch": true,
+      "matchingLineIndicesZeroBased": [
+        7
+      ]
+    },
+    {
+      "case": "field-04",
+      "photo": "cedar-grove",
+      "target": "Bouckaert Farms",
+      "normalizedTarget": "bouckaert farms",
+      "labelPresent": true,
+      "singleLineMatch": true,
+      "concatenatedLinesMatch": true,
+      "matchingLineIndicesZeroBased": [
+        0
+      ]
+    },
+    {
+      "case": "field-05",
+      "photo": "wonderland",
+      "target": "Viewpoint",
+      "normalizedTarget": "viewpoint",
+      "labelPresent": true,
+      "singleLineMatch": true,
+      "concatenatedLinesMatch": true,
+      "matchingLineIndicesZeroBased": [
+        9
+      ]
+    },
+    {
+      "case": "field-06",
+      "photo": "neuschwanstein",
+      "target": "Horse coaches to Hohenschwangau",
+      "normalizedTarget": "horse coaches to hohenschwangau",
+      "labelPresent": true,
+      "singleLineMatch": true,
+      "concatenatedLinesMatch": true,
+      "matchingLineIndicesZeroBased": [
+        10
+      ]
+    },
+    {
+      "case": "field-07",
+      "photo": "mg-cyclists",
+      "target": "Rathaus",
+      "normalizedTarget": "rathaus",
+      "labelPresent": false,
+      "singleLineMatch": false,
+      "concatenatedLinesMatch": false,
+      "matchingLineIndicesZeroBased": []
+    },
+    {
+      "case": "field-08",
+      "photo": "cedar-grove",
+      "target": "Campbellton Park",
+      "normalizedTarget": "campbellton park",
+      "labelPresent": true,
+      "singleLineMatch": true,
+      "concatenatedLinesMatch": true,
+      "matchingLineIndicesZeroBased": [
+        3
+      ]
+    },
+    {
+      "case": "field-09",
+      "photo": "wonderland",
+      "target": "Pyramid Crk. Camp",
+      "normalizedTarget": "pyramid crk camp",
+      "labelPresent": true,
+      "singleLineMatch": true,
+      "concatenatedLinesMatch": true,
+      "matchingLineIndicesZeroBased": [
+        1
+      ]
+    },
+    {
+      "case": "field-10",
+      "photo": "neuschwanstein",
+      "target": "Ticket office",
+      "normalizedTarget": "ticket office",
+      "labelPresent": false,
+      "singleLineMatch": false,
+      "concatenatedLinesMatch": false,
+      "matchingLineIndicesZeroBased": []
+    },
+    {
+      "case": "field-11",
+      "photo": "mg-cyclists",
+      "target": "Borussia-Park",
+      "normalizedTarget": "borussia park",
+      "labelPresent": true,
+      "singleLineMatch": true,
+      "concatenatedLinesMatch": true,
+      "matchingLineIndicesZeroBased": [
+        11
+      ]
+    },
+    {
+      "case": "field-12",
+      "photo": "cedar-grove",
+      "target": "Cochran Mill Park",
+      "normalizedTarget": "cochran mill park",
+      "labelPresent": true,
+      "singleLineMatch": true,
+      "concatenatedLinesMatch": true,
+      "matchingLineIndicesZeroBased": [
+        1
+      ]
+    }
+  ]
+}

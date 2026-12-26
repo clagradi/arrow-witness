@@ -4,6 +4,8 @@
 
 At the Wonderland Trail junction, the same place name appears twice. A reader who returns one direction can quote a real arrow and still miss the other. In a crowded venue that omission can change which routes an organizer believes will work.
 
+[An independent text-only check](ocr/README.md) found both instances of Longmire. The matching lines from that offline experiment become visible after you lock each answer. They do not enter any provider request.
+
 ## How to read
 
 1. Read the label at the top. Inspect all the panels in the photograph. **Full photo** fits the entire frame. The expand icon opens the unaltered file.

@@ -1,0 +1,56 @@
+{
+  "file" : "public/signs/wonderland.jpg",
+  "lines" : [
+    {
+      "confidence" : 1,
+      "text" : "WONDERLAND TRAIL"
+    },
+    {
+      "confidence" : 1,
+      "text" : "+ PYRAMID CRK. CAMP 1.7"
+    },
+    {
+      "confidence" : 1,
+      "text" : "+ DEVIL'S DREAM-CMP."
+    },
+    {
+      "confidence" : 1,
+      "text" : "3.9"
+    },
+    {
+      "confidence" : 1,
+      "text" : "INDIAN HENRY'S"
+    },
+    {
+      "confidence" : 1,
+      "text" : "5.0"
+    },
+    {
+      "confidence" : 1,
+      "text" : "LONGMIRE"
+    },
+    {
+      "confidence" : 1,
+      "text" : "2.0"
+    },
+    {
+      "confidence" : 1,
+      "text" : "RAMPART RIDGE TR."
+    },
+    {
+      "confidence" : 1,
+      "text" : "VIEWPOINT"
+    },
+    {
+      "confidence" : 1,
+      "text" : "LONGMIRE"
+    },
+    {
+      "confidence" : 1,
+      "text" : "3.0"
+    }
+  ],
+  "photo" : "wonderland",
+  "requestCount" : 1,
+  "sha256" : "7f2b121cdb7dae281d5d0f26e422a8a834f211d2cd83688f397b8fb5f45033e3"
+}

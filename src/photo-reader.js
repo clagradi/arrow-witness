@@ -1,4 +1,5 @@
 import { PHOTOS, PHOTO_CASES } from './photos.js';
+import { RECORDED_OCR } from './ocr.js';
 import { canonical, routeProbe } from './probe.js';
 
 const byId = id => document.getElementById(id);
@@ -145,6 +146,8 @@ function newCard(focus) {
   show('finish', false);
   show('fork', false);
   show('answer', false);
+  byId('ocr').open = false;
+  byId('ocr-words').replaceChildren();
   show('entry', true);
   text('model', '');
   const item = entry();
@@ -182,6 +185,21 @@ placeFork();
 byId('solo').onclick = () => illustrate(false);
 byId('both').onclick = () => illustrate(true);
 
+function showTranscription(row) {
+  const { count, matches } = RECORDED_OCR[row.id];
+  text('ocr-stats', 'Saved Apple Vision reading of the full photo. ' + count + ' lines returned. ' +
+    (matches.length ? (matches.length === 1 ? 'One contained the label.' : 'Two contained the label.') :
+      'No line contained this label.'));
+  byId('ocr-words').replaceChildren(...matches.map(([number, words]) => {
+    const item = element('li');
+    item.append(element('span', 'Line ' + pad(number)), element('strong', words));
+    return item;
+  }));
+  text('ocr-limit', row.id === 'field-01' ? 'Same name twice. Neither text line says which way to turn. Compare the arrows on the two boards.' :
+    matches.length ? 'The name came through. The line has no arrow character. Check the shape and its position in the photo.' :
+    'A text reader can miss a visible label. Check the image before deciding.');
+}
+
 function replay(row) {
   const reference = routeProbe(row.expected);
   const mine = routeProbe(row.mine);
@@ -215,6 +233,7 @@ byId('check').onclick = () => {
   byId('verdict').classList.toggle('exact', row.exact);
   byId('pair').replaceChildren(line('You', label(row.mine)), line('Reference', label(row.expected)));
   text('why', row.note);
+  showTranscription(row);
   text('next-copy', records.length === count ? 'Review all 12' : 'Next sign');
   const first = row.id === 'field-01';
   show('fork', first);

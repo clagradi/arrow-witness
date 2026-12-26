@@ -116,6 +116,16 @@ try {
     await pick(answer);
     await click('#check');
     assert.equal(await page.innerText('#verdict'),'Exact match',target);
+    assert.ok(!(await page.locator('#ocr').evaluate(e=>e.open)));
+    await click('#ocr summary');
+    const hits = i===0 ? 2 : answer==='none' ? 0 : 1;
+    assert.equal(await page.locator('#ocr-words li').count(),hits);
+    if(!hits) assert.match(await page.innerText('#ocr-stats'),/No line contained this label/);
+    await noOverflow('text read '+target);
+    if(i===0) {
+      assert.deepEqual(await page.locator('#ocr-words strong').allInnerTexts(),['LONGMIRE','LONGMIRE']);
+      await axe('transcription');
+    }
     if(i===0) {
       assert.match(await page.innerText('#fork-result'),/^0\/2 walks/);
       await click('#solo');
@@ -125,6 +135,11 @@ try {
       await click('#replay summary');
       assert.match(await page.innerText('#compare'),/loop \/ loop/);
       assert.match(await page.innerText('#compare'),/arrive \/ arrive/);
+      await snap('transcript-small');
+      await size(1440);
+      await snap('transcript');
+      await click('#ocr summary');
+      await size(320,715);
       await snap('compare-small');
       await size(1440);
       await snap('compare');
@@ -196,7 +211,7 @@ try {
   assert.deepEqual(failures,[]);
   await writeFile(dir+'axe.json',JSON.stringify(violations,null,2));
   assert.deepEqual(violations,[]);
-  console.log('Local adapter with fixture replies, isolated JPEG and target, explicit retry, checksum failure. Four axe scans passed. Zero real provider requests.');
+  console.log('Local adapter with fixture replies, isolated JPEG and target, explicit retry, checksum failure. Five axe scans passed. Zero real provider requests.');
 } finally {
   await browser.close();
   manual.close();

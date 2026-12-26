@@ -90,7 +90,9 @@ Errors use a non-200 status and `{ "error": { "code": "...", "message": "..." } 
 | 413 / 415 | `image-too-large`, `image-dimensions`, `request-too-large` / `content-type` |
 | 429 | `busy`, `local-budget`, `provider-rate-limit` |
 | 503 | `not-configured`, `provider-budget` |
-| 502 / 504 | `provider-auth`, `model-unavailable`, `provider-error`, `provider-response` / `provider-timeout` |
+| 502 / 504 | `provider-auth`, `model-unavailable`, `provider-error`, `provider-input`, `provider-length`, `provider-response` / `provider-timeout` |
+
+If a first request fails, diagnose it before spending more credits. A 400 or 422 from Nebius yields `provider-input`. A `length` finish yields `provider-length`, even if the partial text would parse. Neither is an abstention. The endpoint does not retry, switch models or raise the limit. The strict provider schema is a first check. Locally, the evidence must also contain a visible character and fit on one line. An empty tool list is harmless, while an attempted action is refused.
 
 The server allows one in-flight reading, six provider attempts per minute and
 32 per process session. Failed provider attempts count too. Each call requests
@@ -107,7 +109,7 @@ local HTTP `Origin`; cross-site fetch metadata is rejected. There are no CORS
 allowances. Normal app requests should use relative paths. For an explicit local
 CLI request, supply the same Origin header as the app.
 
-Only `/`, `/index.html`, `/app.js`, `/styles.css`, `/src/*.js` excluding
+Only `/`, `/index.html`, `/app.js`, `/styles.css`, `/designer.css`, `/photos.html`, `/photos.css`, `/src/*.js` excluding
 `nebius.js` (case-insensitive), and supported static files under `/public/` are
 served. Traversal, encoded paths, hidden path segments, symlinks, directory
 listings and private repository directories are excluded. API responses use

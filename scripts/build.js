@@ -2,7 +2,7 @@ import {cp,mkdir,readFile,writeFile,readdir,stat} from 'node:fs/promises';
 const files=[
   'index.html','styles.css','designer.css','app.js','LICENSE','src/designer.js',
   'src/graph.js','src/field.js','src/atlas.js','src/board.js','src/recheck.js','src/tabletop.js',
-  'photos.html','photos.css','src/photo-reader.js','src/photos.js','src/probe.js',
+  'photos.html','photos.css','src/photo-reader.js','src/photos.js','src/ocr.js','src/probe.js',
   'public/signs/wonderland.jpg','public/signs/neuschwanstein.jpg',
   'public/signs/cedar-grove.jpg','public/signs/mg-cyclists.jpg',
   'public/mark.svg','public/icons.svg','public/lucide-license.txt',

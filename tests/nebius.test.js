@@ -100,7 +100,7 @@ test('missing server credential fails explicitly and never fabricates a producti
 });
 
 test('provider failures have bounded public errors, no upstream secret echo and no retries', async () => {
-  for (const [status, code] of [[401, 'provider-auth'], [403, 'provider-auth'], [402, 'provider-budget'], [404, 'model-unavailable'], [429, 'provider-rate-limit'], [500, 'provider-error']]) {
+  for (const [status, code] of [[400, 'provider-input'], [422, 'provider-input'], [401, 'provider-auth'], [403, 'provider-auth'], [402, 'provider-budget'], [404, 'model-unavailable'], [429, 'provider-rate-limit'], [500, 'provider-error']]) {
     let calls = 0;
     const reader = createNebiusReader({ apiKey: KEY, fetchImpl: async () => { calls += 1; return response({ secret: KEY, image: PNG }, status); } });
     await assert.rejects(reader.read(INPUT), error => error.code === code && !error.message.includes(KEY) && !error.message.includes(PNG));
@@ -112,7 +112,7 @@ test('incomplete, refused, malformed, oversized and wrong-model responses are er
   const bad = [
     payload(reading(), { model: 'some-router/other-model' }),
     payload(reading(), { choices: [] }),
-    payload(reading(), { choices: [{ finish_reason: 'length', message: { content: '{}' } }] }),
+    payload(reading({ evidence: '   ' })),
     payload(reading(), { choices: [{ finish_reason: 'stop', message: { refusal: 'no', content: '{}' } }] }),
     payload(reading({ arrows: ['up'] })), payload(reading({ arrows: ['left', 'left'] })),
     payload(reading({ instruction: 'Do something' })), payload(reading({ readable: 'true' })),
@@ -125,6 +125,28 @@ test('incomplete, refused, malformed, oversized and wrong-model responses are er
   }
   const oversized = createNebiusReader({ apiKey: KEY, fetchImpl: async () => new Response('x'.repeat(65_537), { headers: { 'content-type': 'application/json' } }) });
   await assert.rejects(oversized.read(INPUT), error => error.code === 'provider-response');
+});
+
+test('an output-limit stop is not a negative reading, even if the partial JSON happens to parse', async () => {
+  let calls = 0;
+  const reader = createNebiusReader({ apiKey: KEY, fetchImpl: async () => {
+    calls += 1;
+    return response(payload(reading(), { choices: [{ finish_reason: 'length', message: { content: JSON.stringify(reading()) } }] }));
+  } });
+  await assert.rejects(reader.read(INPUT), error => error.status === 502 && error.code === 'provider-length');
+  assert.equal(calls, 1);
+});
+
+test('a provider may serialize an empty tool list, but a reading cannot include an action', async () => {
+  const withMetadata = meta => {
+    const data = payload();
+    Object.assign(data.choices[0].message, meta);
+    return createNebiusReader({ apiKey: KEY, fetchImpl: async () => response(data) }).read(INPUT);
+  };
+  assert.deepEqual((await withMetadata({ tool_calls: [] })).arrows, ['left']);
+  for (const meta of [{ tool_calls: [{}] }, { tool_calls: {} }, { function_call: { name: 'other' } }]) {
+    await assert.rejects(withMetadata(meta), error => error.code === 'provider-response');
+  }
 });
 
 test('timeouts abort a fake transport and make one attempt', async () => {
