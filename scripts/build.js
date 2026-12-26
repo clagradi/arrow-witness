@@ -3,6 +3,7 @@ const files=[
   'index.html','styles.css','designer.css','app.js','LICENSE','src/designer.js',
   'src/graph.js','src/field.js','src/field-envelope.js','src/hall-comparison.js','src/hall-view.js','src/second-look.js','src/handoff.js','src/photo-package.js','src/atlas.js','src/board.js','src/recheck.js','src/tabletop.js',
   'pin.html','pin.css','src/pin-audit.js','src/pin-view.js','src/acadia.js','src/photo-data.js',
+  'src/acadia-partner.js','src/partner-view.js',
   'public/signs/acadia-path.jpg','public/signs/acadia-path-full.jpg','public/signs/acadia-upper.jpg','public/signs/acadia-upper-full.jpg','public/signs/acadia-lower.jpg',
   'photos.html','photos.css','src/photo-reader.js','src/photos.js','src/ocr.js','src/probe.js',
   'public/signs/wonderland.jpg','public/signs/neuschwanstein.jpg',

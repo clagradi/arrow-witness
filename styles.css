@@ -353,3 +353,10 @@ dialog.hall{width:min(94vw,922px)}
 #panel #compare-all-halls{white-space:normal;max-width:100%;margin:2px 0 7px;padding-block:8px}
 #panel .hall-desk .review-venue{font-size:.78rem}
 #hall-view .hall-modes button,#hall-view summary{scroll-margin-block-start:90px}
+
+.acadia-preview,.acadia-links{display:flex;gap:8px;margin-bottom:16px}
+.acadia-preview img{flex:1;min-width:0;width:49%;aspect-ratio:1.55;object-fit:cover;border-radius:6px}
+.acadia-links{flex-wrap:wrap}
+.acadia-links a{padding:12px 14px;min-height:44px;background:var(--ink);color:var(--paper);border-radius:8px;text-decoration:none;font-weight:650}
+.acadia-links a+a{background:var(--soft);color:var(--ink);border:1px solid var(--border)}
+.acadia-links a:hover{text-decoration:underline;text-underline-offset:4px}

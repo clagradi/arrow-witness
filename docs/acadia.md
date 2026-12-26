@@ -4,6 +4,16 @@
 
 Imagine preparing a visitor guide from a folder of geotagged photographs. A spreadsheet groups photographs by location and destination. Should it keep the first arrow or combine what it found? In this pair, either rule changes what at least one sign says. A survey team can catch that mistake before making a map or printing a replacement.
 
+## A second reader at the same pin
+
+1. Read both posts. **Invite a second reader** gives you a link to send, or you can share the JSON from **Save comparison**. For a solo test, [try the practice partner](https://clagradi.github.io/arrow-witness/pin.html#second=practice). That reader is a fixed example.
+2. Open the link in a new tab or select **Open a saved comparison** on a fresh page. The app checks both medium JPEGs against the local catalog. It keeps the first choices off screen until you enter both of yours and press **Compare readings**.
+3. Try Ahead on A and Right on B with the practice partner. They read Ahead and Left. Either pair would add two arrows when combined. At B the two readers picked opposite turns. A shared total hides the disagreement.
+4. Choose **Inspect B** and read the selected carving again. Your new note sits beside the original observations. **Unsure** keeps the face open. An arrow that still differs from the editor leaves it open too. Even if the two readers agree, a difference from the editor deserves inspection.
+5. **Save both readings** exports an end-of-review record. The original questions are listed in `review`. The optional second look appears in `followUp.rechecks` and the remaining questions in `followUp.stillOpen`. **Remove note** withdraws a recheck. Only the single-reader `acadia-comparison.json` starts another independent reading.
+
+The link contains the two directions and a short catalog check in its fragment. The check catches transcription mistakes. Anyone with the URL can decode or replace the choices. Links omit identities, device information, model readings and photographs. File imports accept at most 64 KiB of Acadia v1 JSON with the two matching source URLs, identifiers and hashes in order. The app uses its own photographs and editor readings, recalculates both totals, and labels any supported model fields supplied by file as unverified. It ignores imported scores and free text. File and link handling never request inference. A matching image cannot establish who recorded an observation or verify the route.
+
 ## Direct observations
 
 All three National Park Service records give exactly **44.3593788146973, −68.2397308349609** for Acadia National Park, Maine. Open the location fields on the records below to check. The captions identify separate approaches. The photo readings are our editorial judgments of the carvings and may be challenged.

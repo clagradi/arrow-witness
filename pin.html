@@ -29,6 +29,24 @@
     </aside>
   </div>
   <section aria-label="Read the two posts">
+    <div id="partner-strip">
+      <div id="partner-entry">
+        <button id="practice" class="inline">
+          <svg width="26" height="22" viewBox="0 0 26 22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+            <path d="M1 4h13v13H1z" fill="#ffdc4c" stroke="#172d31" /><path d="M11 6h13v13H11z" fill="#fffefa" stroke="#172d31"/><path d="M3.5 10.5H8m-2.2-2.3-2.3 2.3 2.3 2.3M20 12.5h-5m3-2.3 2.3 2.3-2.3 2.3" stroke="#172d31"/>
+          </svg>
+          Try a practice partner
+        </button>
+        <span aria-hidden="true">/</span>
+        <button id="partner-open" class="inline">Open a saved comparison</button>
+        <input hidden type="file" id="partner-file" accept=".json,application/json">
+      </div>
+      <div id="partner-active" hidden>
+        <p id="partner-status" role="status" tabindex="-1"></p>
+        <button id="partner-exit" class="inline">Read solo</button>
+      </div>
+      <p id="partner-error" role="alert"></p>
+    </div>
     <div class="pair" id="pair"></div>
     <div class="action" id="choice-bar">
       <p id="count" role="status">Choose one answer under each photo.</p>
@@ -38,10 +56,37 @@
   </section>
   <section id="reveal" hidden aria-labelledby="outcome">
     <div class="result-head">
-      <div><p class="meta">Your readings</p><h2 id="outcome" tabindex="-1"></h2></div>
+      <div><p id="reading-source" class="meta">Your readings</p><h2 id="outcome" tabindex="-1"></h2></div>
       <button class="outline" id="restart">Start over</button>
     </div>
     <p id="compare-copy"></p>
+    <div id="crosscheck" hidden>
+      <div id="reading-table"></div>
+      <p id="recheck-message" role="status"></p>
+      <div class="arithmetic">
+        <div>
+          <p class="meta">If we combine the arrows</p>
+          <p id="reader-totals"></p>
+          <p id="total-note"></p>
+        </div>
+        <button id="save-both" class="outline">Save both readings</button>
+      </div>
+      <p id="previous-model" class="fine" hidden></p>
+    </div>
+    <div class="pass-on">
+      <button id="invite" class="outline" aria-expanded="false" aria-controls="invite-detail">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m9 15 6-6m-3 9-2 2a4.25 4.25 0 0 1-6-6l4-4a4.25 4.25 0 0 1 5-.75m-1-3.25 2-2a4.25 4.25 0 0 1 6 6l-4 4a4.25 4.25 0 0 1-5 .75"/></svg>
+        <span id="invite-caption">Invite a second reader</span>
+      </button>
+      <div id="invite-detail" hidden>
+        <label for="partner-link">The link carries just your two original choices. The app hides them until the next reader chooses. Anyone with the link can decode them.</label>
+        <div class="copy-line">
+          <input id="partner-link" readonly autocomplete="off" spellcheck="false">
+          <button id="copy-partner" class="primary">Copy link</button>
+        </div>
+        <p id="copy-message" role="status"></p>
+      </div>
+    </div>
     <article class="experiment">
       <div class="lab-title">
         <p class="meta">Import simulation · editor readings</p>
@@ -73,7 +118,8 @@
       </div>
     </details>
     <article id="reader" aria-labelledby="reader-title">
-      <div class="result-head"><h2 id="reader-title">A second pair of eyes</h2><button class="outline" id="save">Save comparison</button></div>
+      <div class="result-head"><h2 id="reader-title">Compare with Nemotron</h2><button class="outline" id="save">Save comparison</button></div>
+      <p id="save-info" class="fine">This saves your original choices and any model readings. A colleague can open the file before reading the signs.</p>
       <p id="manual">The public exercise works by eye. To try the same two images with Nemotron 3.5 Super VL, <a href="https://github.com/clagradi/arrow-witness#photo-reader" target="_blank" rel="noopener noreferrer">start the local Nebius reader</a>.</p>
       <div id="connected" hidden>
         <p id="disclosure">Each press sends one full medium-resolution photo and “Ocean Path” through your local server to Nebius Token Factory. This may incur a charge. Your answers, the catalog pin and the other photograph stay here.</p>
