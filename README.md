@@ -10,6 +10,8 @@ A temporary venue can have perfectly legible signs and still send visitors in ci
 
 [Open an unsolved photo](https://clagradi.github.io/arrow-witness/#second-look). A staged first reading records one direction. Use **100%** or **200%** to inspect the lettering. The small photograph outlines the portion in view. Tap another part of it to move there, or focus the enlarged photograph and use the arrow keys. You can select more than one direction. Lock your own reading before looking at the earlier one. The next screen names each walk whose outcome changes and shows where to look on the boards. The photograph is from the [US National Park Service](https://npgallery.nps.gov/AssetDetail/cb80ba2c-e675-4fde-aef5-2c8989aab960). The initial miss, training hall and walks are fictional.
 
+With the [local server configured](#photo-reader), start [the same exercise](http://127.0.0.1:4451/#second-look). After locking your answer, press **Ask Nebius to read this photo** to send the photograph and destination once. Compare the draft with your reading, the two boards and each simulated walk. Even a draft that predicts the right number of arrivals can miss one of the arrows. Keep either human reading. The report retains the draft directions for review. Each model call can cost credits.
+
 Want to repeat it with a colleague? Record your reading, choose **Export report → Download photo package**, then open the file in another browser. A new reader starts without the earlier answers. The report holds one photograph with a link to each decision. Inspecting the file directly can reveal the history, so use the reader interface for a blind exercise.
 
 ## Can you spare two site visits?

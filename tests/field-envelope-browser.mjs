@@ -63,6 +63,13 @@ try{
         assert.deepEqual(report.violations.map(v=>[v.id,v.nodes.map(n=>n.target)]),[]);
       }
       await lock.click();
+      assert.match(await panel.locator('.training-finding').innerText(),/Both boards/);
+      assert.match(await panel.locator('.review-venue').innerText(),/Training hall/i);
+      assert.equal(await page.locator('main').evaluate(el=>getComputedStyle(el).visibility),'hidden');
+      if(name==='chromium'){
+        const lockedReport=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+        assert.deepEqual(lockedReport.violations.map(v=>[v.id,v.nodes.map(n=>n.target)]),[]);
+      }
       assert.match(await panel.innerText(),/2\/2 current walks pass → 0\/2/);
       assert.equal(await panel.locator('.outcome-delta li').count(),2);
       await page.screenshot({path:out+'/'+name+'-locked.png'});
@@ -79,6 +86,8 @@ try{
       assert.doesNotMatch(await other.locator('#panel').innerText(),/reference|hall|both|passage|loop|0 of 2|acquisition reading/i);
       await other.locator('[data-dir=left]').click();await other.locator('#lock-reading').click();
       assert.match(await other.locator('#panel').innerText(),/0\/2 current walks pass → 2\/2/);
+      assert.equal(await other.locator('main').evaluate(el=>getComputedStyle(el).visibility),'hidden');
+      assert.equal(await other.locator('.training-finding').count(),0,'a re-imported packet has no trusted photo key');
       await other.locator('#retain-independent').click();
       assert.match(await other.locator('#audit-title').innerText(),/0 of 2/);
       const second=await download(other);

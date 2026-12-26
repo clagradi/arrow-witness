@@ -236,11 +236,22 @@ body:has(dialog.solo[open])>header,body:has(dialog.solo[open])>main,body:has(dia
 #panel .magnify .fine{margin:0;color:var(--muted)}
 #blind-photo{margin:0 0 12px 10px}
 .review-reference{border-left:3px solid var(--green);padding:1px 0 1px 14px;margin-bottom:16px}
+#panel .review-venue{margin-bottom:12px;overflow-wrap:anywhere}
 #panel .review-reference h3{margin:7px 0}
 #panel .review-reference p{margin:0 0 6px}
 .review-reference a{font-size:.87rem}
 #panel .outcome-delta{padding:0 0 0 1.2em;margin:0 0 1em}
 #panel .outcome-delta li{margin-top:3px}
+#panel .opinion{margin:18px 0;padding:16px 0 0;border-top:1px solid var(--border);overflow-wrap:anywhere}
+#panel .opinion h3{margin:0 0 10px;font-size:1.04rem;line-height:1.3}
+#panel .opinion dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:12px;margin:12px 0}
+#panel .opinion dl div{border-left:3px solid var(--green);padding-left:12px}
+#panel .opinion dl div+div{border-color:var(--ink)}
+#panel .opinion dt{font-size:.84rem;color:var(--muted)}
+#panel .opinion dd{margin:4px 0;font-size:.95rem;line-height:1.43}
+#panel .opinion dd strong{white-space:nowrap}
+#opinion-result:not(:empty){font-size:.92rem;margin:14px 0;line-height:1.45}
+#compare-nebius{white-space:normal;max-width:100%}
 @media(max-width:500px){
   #photo-review.enlarged .photo-layout{grid-template-columns:minmax(0,1fr)}
   #photo-navigation{flex-direction:row;align-items:center;justify-content:center;gap:12px}

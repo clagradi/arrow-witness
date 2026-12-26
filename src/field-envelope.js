@@ -7,6 +7,18 @@ import { PHOTOS, PHOTO_CASES } from './photos.js';
 export const sample = PHOTO_CASES.find(task => task.id === 'field-01');
 export const credit = PHOTOS[sample.photo];
 
+// Only the built-in training case has a public photograph key. An uploaded
+// package can copy the name, labels and filenames. Never grade it as this case.
+export function photoFinding(arrows) {
+  if (!arrows.length) return 'No direction recorded. An unreadable sign leaves the walk unresolved.';
+  if (arrows.some(a => !sample.expected.includes(a))) {
+    return 'An extra direction has no matching Longmire arrow. Check the last row on each board.';
+  }
+  if (!arrows.includes('right')) return 'Missed the upper board. Left alone makes both walks look successful. Right leads back to the entrance.';
+  if (!arrows.includes('left')) return 'Missed the lower board. Right alone catches the loop but hides the way out.';
+  return 'Both boards accounted for. Left reaches the exit. Right returns to the entrance.';
+}
+
 export function exerciseReport() {
   const edge = (to, meters) => ({to, meters, stairs:false});
   const survey = {

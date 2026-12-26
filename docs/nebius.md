@@ -48,6 +48,23 @@ further requests. Its saved report excludes photos and model-generated prose.
 For the separate real-photo exercise, answers stay locked and the reader
 always appears alongside the human answer and reference.
 
+## Can two wrong readings fail in different ways?
+
+Open [the Longmire exercise locally](http://127.0.0.1:4451/#second-look) after setting up the server. Lock a reading first. No upload happens until you choose **Ask Nebius to read this photo**. Only this photograph and its target are sent. The model receives neither your answer nor the other reader's answer, the photo key, or any of the paths. Check the image for private details before sending. A configured server can consume provider credit.
+
+The exercise checks the recorded arrows against the two physical boards separately from the hall simulation. Compare these possibilities.
+
+| Reading | Simulated arrivals | What it missed |
+| --- | --- | --- |
+| Left | 2 of 2 | The upper board points right and can send both walks back to the entrance. |
+| Right | 0 of 2 | The loop is real in the exercise, but the lower board also offers a way out. |
+| Left and right | 0 of 2 | Both boards are represented. Every direction must arrive to pass. |
+| No clear arrow | 0 of 2 | The walk is unresolved. A missing reading does not establish a loop. |
+
+This table lists counterfactuals for one fictional hall. It reports no provider measurements. The app displays the photo key only for its own training case. Uploaded packages are always unverified, even if they reuse the same venue name and image.
+
+While a request is pending, the two record buttons are disabled. Close the dialog to discard this attempt. A failed request leaves both original choices available, without adding an abstention. Success records nothing until you choose between the earlier and locked human readings. The report stores the draft directions, the locked reading and the human decision, excluding the transcript and visual evidence text. A later import labels the model result as an unverified claim. Only a separate photo package includes the image.
+
 ## Local API
 
 `GET /api/status` returns:
