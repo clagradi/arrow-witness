@@ -149,11 +149,15 @@ dialog.solo::backdrop{background:#142d30}
 .note{padding:13px 15px;border-radius:7px;background:#edf3ef;font-size:.89rem;line-height:1.5}
 .note.warn{background:#fff2c2}
 .note.error{background:#fde8e1;color:#852902}
-#panel-photo{background:#e4e6e3;width:100%;max-height:31vh;object-fit:contain;display:block;border-radius:7px}
+.session-notice{margin:0 0 20px;max-width:90ch}
+#panel .first-heading{margin-top:0}
+#report-error:not(:empty),#error:not(:empty){margin-top:12px;padding:12px 14px;border:1px solid #d5a28d;border-radius:7px;background:#fde8e1;color:#852902;font-size:.92rem}
+#panel-photo{background:#e4e6e3;display:block;border-radius:7px}
+#pan-photo:not([data-scale]) #panel-photo,#pan-photo[data-scale="fit"] #panel-photo{width:100%;max-height:31vh;object-fit:contain}
 #panel fieldset{margin:18px 0;padding:0;border:none}
 #panel legend{font-weight:700;font-size:1rem;margin-bottom:10px}
 #directions{display:flex;gap:6px;flex-wrap:wrap}
-#directions button{flex:1 0 20%;min-width:64px;flex-direction:column;gap:3px;min-height:60px;font-size:.83rem;padding:7px;border:1px solid var(--border)}
+#directions button{transition:none;flex:1 0 20%;min-width:64px;flex-direction:column;gap:3px;min-height:60px;font-size:.83rem;padding:7px;border:1px solid var(--border)}
 #directions button[aria-pressed=true]{background:var(--ink);color:white}
 #directions .i{width:25px;height:25px}
 #panel .fine{font-size:.82rem;line-height:1.45;margin:8px 0 12px}
@@ -210,3 +214,43 @@ dialog.solo::backdrop{background:#142d30}
  .impact-walk .mono{grid-column:1/-1}
  #draft-review{padding:12px}
 }
+
+/* A blind reader must not recover route hints by scrolling the page behind the modal. */
+body:has(dialog.solo[open])>header,body:has(dialog.solo[open])>main,body:has(dialog.solo[open])>footer{visibility:hidden}
+@media(max-width:600px){.project h1{flex-wrap:wrap}#destination{flex-shrink:0;max-width:100%}}
+
+/* Large print can remain illegible when the full sign is fit into a phone. */
+#pan-photo{overflow:auto;max-height:clamp(195px,36svh,410px);background:#e4e6e3;border-radius:7px;overscroll-behavior:contain}
+#pan-photo[data-scale="full"] #panel-photo,#pan-photo[data-scale="twice"] #panel-photo{max-width:none;max-height:none;object-fit:fill;border-radius:0}
+#photo-review .magnify{display:flex;align-items:center;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;margin-top:8px}
+.magnify [role=group]{display:flex;gap:3px}
+#panel .magnify button{transition:none;font:500 .84rem Plex,monospace;min-width:52px;padding:0 10px;border:1px solid var(--border)}
+.magnify [aria-pressed=true],#unclear[aria-pressed=true]{color:white;background:var(--ink)}
+#panel .magnify .fine{margin:0;color:var(--muted)}
+#blind-photo{margin:0 0 12px 10px}
+.review-reference{border-left:3px solid var(--green);padding:1px 0 1px 14px;margin-bottom:16px}
+#panel .review-reference h3{margin:7px 0}
+#panel .review-reference p{margin:0 0 6px}
+.review-reference a{font-size:.87rem}
+#panel .outcome-delta{padding:0 0 0 1.2em;margin:0 0 1em}
+#panel .outcome-delta li{margin-top:3px}
+@media(max-width:500px){
+  #photo-review .magnify{gap:6px}
+  #panel .magnify button{min-width:45px;padding:0 7px}
+  #panel .magnify .fine{flex:1 1 77px}
+}
+
+
+#risk{background:#f6faf8;border:1px solid #b9d1c5;padding:16px 21px;border-radius:10px;margin-bottom:20px;overflow-wrap:anywhere}
+#risk summary{cursor:pointer;line-height:1.55}
+#risk summary .meta{color:var(--green);margin-right:12px}
+#risk>p{margin-top:12px;max-width:76ch;font-size:.95rem}
+#risk p.fine{color:var(--muted);font-size:.875rem}
+.risk-pick{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:15px 0}
+#risk-limit{padding:5px 10px;border:1px solid var(--border);border-radius:5px;background:white}
+#risk-summary{color:var(--green)}
+#risk .compare-evidence{border-color:#b9d1c5}
+#risk li .mono{display:block;color:var(--muted);margin:3px 0 7px}
+#risk-choices summary{font-size:.9rem;min-height:32px;text-decoration:underline;text-underline-offset:3px;padding-top:5px}
+#risk-choices ul{padding-left:1.4em;font-size:.91rem}
+@media(max-width:500px){#risk{padding:15px}#risk-title{display:block;margin-top:3px}}

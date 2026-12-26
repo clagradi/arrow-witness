@@ -1,8 +1,12 @@
 import {audit,solve} from './src/graph.js';
-import {directions,words,reasons,scenarios,pier,unpack,fileLimit,asText,candidateLabel,eventReport} from './src/field.js';
+import {directions,words,reasons,scenarios,pier,unpack,fileLimit,asText,candidateLabel} from './src/field.js';
+import {makeReport,readReport,MAX_HISTORY,sourceNames,sourceCode} from './src/handoff.js';
+import {makePhotoPackage,readPhotoPackage,sanitizePhoto,storedPhoto,PACKAGE_LIMIT,MAX_PHOTOS} from './src/photo-package.js';
+import {exampleHandoff,credit,sample} from './src/field-envelope.js';
 import {atlas} from './src/atlas.js';
 import {fieldPlans,CARDS} from './src/tabletop.js';
 import {mountDesigner} from './src/designer.js';
+import {secondLook} from './src/second-look.js';
 import {rechecks,readingImpact} from './src/recheck.js';
 import {compress,specimen} from './src/board.js';
 
@@ -22,6 +26,7 @@ let studio=null;
 const cardChoices=CARDS.filter(card=>card.id==='B');
 const exerciseValue=()=>studio!==null?'studio-'+(studio+1):caseId===null?'imported':String(caseId);
 let original,survey,caseId,source,solution,selected,routeIndex,preview,notes,events;
+let initialReadings,openedReport=null,photoVersions=[];
 let animationId=0;
 let cancelReading=null;
 let closePanel=null;
@@ -59,18 +64,29 @@ function openStudio(number) {
   boot(match.survey,null,number);
   inspect(true);
 }
-function boot(data,n,round=null){
+function boot(data,n,round=null,restored=null){
   studio=round;
+  photoVersions=structuredClone(restored?.photos??[]);
+  openedReport=restored?structuredClone(restored):null;
   original=structuredClone(data);survey=structuredClone(data);caseId=n;events=[];
-  notes=new Map(signNodes().map(node=>[node.id,{kind:n===null?'Imported reading':'Illustrated sample',photo:n===null?null:specimen(node.id,survey.readings[node.id]),comment:'',reader:null}]));
+  initialReadings=structuredClone(restored?.initialReadings??data.readings);
+  notes=new Map(signNodes().map(node=>[node.id,{kind:n===null?'Imported reading':'Illustrated sample',photo:n===null?null:specimen(node.id,survey.readings[node.id]),comment:'',reader:null,imported:n===null}]));
   if(studio!==null){
     for(const node of signNodes()){
       const card=node.id==='B'?cardChoices[studio]:CARDS.find(c=>c.id===node.id);
-      Object.assign(getNote(node.id),{kind:'Studio illustration',photo:specimen(node.id,[card.arrow],survey.target)});
+      Object.assign(getNote(node.id),{kind:'Studio illustration',photo:specimen(node.id,[card.arrow],survey.target),imported:false});
     }
   }
+  if(restored){
+    events=structuredClone(restored.events);
+    for(const record of restored.evidence)notes.set(record.id,{kind:'Imported · unverified · '+sourceNames[record.source],sourceCode:record.source,imported:true,photo:null,comment:'Imported evidence has not been checked here. Attach a new photo to make a new observation.',reader:null,claimedDraft:record.draft??null});
+  }
+  for(const image of photoVersions){const note=getNote(image.node);Object.assign(note,{photo:image.data,packagePhoto:true})}
+  $('session-notice').hidden=!restored;
+  ui('session-notice',restored?'Imported report · evidence not verified here. Walks and proposals have been recalculated from the supplied plan and reading history. '+(photoVersions.length?'Included photos can be read independently.':'Photos are not included.')+' Check the signs and paths before using these results.':'');
   const drills=document.createElement('optgroup');
   drills.label='Read without hints';
+  drills.append(new Option('Longmire · photograph','second-look'));
   for(const [i,card] of cardChoices.entries())drills.append(new Option('Studio · card '+card.number,'studio-'+(i+1)));
   $('scenario').replaceChildren(...allSamples(),drills);
   if(n===null&&studio===null)$('scenario').append(new Option('Imported plan','imported'));
@@ -79,10 +95,12 @@ function boot(data,n,round=null){
   ui('venue-type',studio!==null?'Blind exercise / '+cardChoices[studio].number:n===null?'Imported venue':'Field exercise / 0'+(n+1));
   ui('venue',survey.title);ui('destination',survey.target);
   review(true);
+  announce((restored?'Imported evidence unverified. ':'')+survey.title+'. '+$('audit-title').textContent);
 }
 function review(first=false){
   source=audit(survey.plan,survey.readings);
   priorities=rechecks(survey.plan,survey.readings);
+  reviewPlan=secondLook(survey.plan,survey.readings,{budget:lookBudget});
   solution=solve(survey.plan,survey.readings,{budget:8000});
   preview=false;
   if(first){
@@ -161,6 +179,7 @@ function paintSign(){
   const img=$('photo');
   img.hidden=!photo&&!show;
   $('empty-photo').hidden=!img.hidden;
+  $('inspect').setAttribute('aria-label',img.hidden?'Attach a sign photo and inspect reading':'Open sign evidence');
   if(!img.hidden)img.src=show?specimen(selected,proposed,survey.target,true):photo;
   else img.removeAttribute('src');
   img.alt=(show?'Replacement diagram':kind)+'. '+survey.target+' — '+candidateLabel(proposed??observed);
@@ -202,7 +221,7 @@ function paintImpact(){
   const panel=$('impact');
   panel.hidden=preview||!impact;
   if(panel.hidden){panel.replaceChildren();return;}
-  const labels={earlier:'Before',blind:'Blind read',selection:'At request',model:'Nebius draft',saved:'Saved'};
+  const labels={earlier:'Before',blind:'Blind read',selection:'At request',model:events.at(-1)?.imported?'Imported model claim':'Nebius draft',saved:'Saved'};
   const {node,variants,affected}=impact;
   const names=v=>v.sources.map(s=>labels[s]).join(' · ');
   const title=affected.length===0?'Different arrows, same arrivals':
@@ -220,15 +239,48 @@ function paintImpact(){
       return '<div><span>'+esc(candidateLabel(v.arrows))+'</span>'+pill(walk)+
         '<span class="mono">'+stops.join(' → ')+'</span></div>';
     }).join('')+'</section>').join('');
-  panel.innerHTML='<div class="meta">Last review · '+esc(name(node))+'</div>'+
+  panel.innerHTML='<div class="meta">'+(events.at(-1)?.imported?'Imported review · unverified':'Last review')+' · '+esc(name(node))+'</div>'+
     '<h3 id="impact-title">'+title+'</h3>'+
     '<p>Only this sign varies. Verify what the photo shows, even when another reading would clear more walks.</p>'+
     '<div class="impact-options">'+rows+'</div>'+
     '<details'+(keepOpen?' open':'')+'><summary>Compare each walk</summary>'+details+'</details>';
 }
+let lookBudget=1, reviewPlan;
+function lookSummary(plan){
+  const n=plan.selection.coveredCount,total=plan.passedWalkIds.length;
+  return n+' of '+total+' passing walk'+(total===1?'':'s')+' could fail under another reading';
+}
+function paintSecondLook(){
+  const section=$('risk');
+  section.hidden=preview||!reviewPlan.selection.coveredCount;
+  if(section.hidden){section.open=false;$('risk-choices').replaceChildren();return}
+  ui('risk-title',lookSummary(reviewPlan));
+  const plan=reviewPlan.selection;
+  $('risk-limit').value=String(lookBudget);
+  ui('risk-summary',plan.nodes.length+' sign'+(plan.nodes.length===1?'':'s')+' to reread · '+
+    plan.coveredCount+' distinct walk'+(plan.coveredCount===1?'':'s')+' to check');
+  $('risk-choices').innerHTML=plan.nodes.map(node=>{
+    const choice=reviewPlan.signs.find(sign=>sign.node===node);
+    const cases=choice.alternatives.flatMap(alt=>alt.failures.map(failure=>{
+      const start=survey.plan.starts.find(s=>s.id===failure.id);
+      const path=waypoints({...failure.witness,reason:failure.reason}).map(id=>id===null?'Stairs':esc(id)).join(' → ');
+      return '<li>If '+esc(words[alt.arrow])+', '+esc(start.label)+' · '+esc(reasons[failure.reason])+
+        '<span class="mono">'+path+'</span></li>';
+    })).join('');
+    return '<div class="compare-evidence"><div><strong>'+esc(name(node))+'</strong>'+
+      '<details><summary>Test another direction</summary><ul>'+cases+'</ul></details></div>'+
+      '<button class="outline" data-blind="'+esc(node)+'">Reread '+esc(node)+' without hints</button></div>';
+  }).join('');
+}
+$('risk-limit').onchange=e=>{
+  lookBudget=Number(e.target.value);
+  reviewPlan=secondLook(survey.plan,survey.readings,{budget:lookBudget});
+  paintSecondLook();
+};
 function paintTable(){
   const sum=activeReport().summary;
   paintImpact();
+  paintSecondLook();
   $('priority').hidden=preview||!priorities.length;
   $('priority').innerHTML=$('priority').hidden?'':'<div class="meta">Before replacing signs</div><h3 id="priority-title">Where a closer look matters</h3>'+
     '<p>Each row tests a single clearer reading and keeps every other sign as observed. If a sign really shows two arrows, keep them both.</p>'+
@@ -266,27 +318,49 @@ $('current').onclick=()=>compare(false);
 $('test').onclick=()=>compare(true);
 $('route').onchange=e=>chooseRoute(Number(e.target.value));
 $('results').onclick=e=>{const el=e.target.closest('[data-route]');if(el)chooseRoute(Number(el.dataset.route),true)};
-$('priority').onclick=e=>{const el=e.target.closest('[data-blind]');if(el){move(el.dataset.blind);inspect(true)}};
+$('risk').onclick=$('priority').onclick=e=>{
+  const el=e.target.closest('[data-blind]');
+  if(!el)return;
+  selected=el.dataset.blind;paintMap();paintSign();
+  announce('');inspect(true);
+};
 for(const [id,delta] of [['prev',-1],['next',1]])$(id).onclick=()=>{const ns=signNodes();move(ns[(ns.findIndex(n=>n.id===selected)+ns.length+delta)%ns.length].id)};
-$('receipt').onclick=()=>fileDownload({...eventReport(survey,source,solution,signNodes().map(n=>({id:n.id,reading:survey.readings[n.id],source:notes.get(n.id).kind,reader:notes.get(n.id).reader}))),hypotheticalRereadings:priorities,events},'arrow-witness-report.json');
+function currentReport(){return makeReport(survey,initialReadings,signNodes().map(n=>({id:n.id,source:getNote(n.id).kind,...getNote(n.id)})),events)}
+function exportReport(){
+  try{
+    fileDownload(currentReport(),'arrow-witness-report.json');
+  }catch(error){openPanel('Report could not be exported','<p role="alert">'+esc(error.message)+'</p>')}
+}
+$('receipt').onclick=()=>{
+  if(!photoVersions.length)return exportReport();
+  openPanel('Choose a handoff file','<p>The ordinary report contains no images. A photo package includes the saved photo versions for independent review.</p><button id="export-json" class="outline">Report only · no photos</button><h3>Photo package · contains images</h3><p>Share only photos you have permission to share. Check for faces, names and private details. Canvas removes original metadata, not visible personal information.</p><button id="export-photos" class="accent">Download photo package</button>');
+  $('export-json').onclick=exportReport;
+  $('export-photos').onclick=async()=>{
+    const button=$('export-photos');button.disabled=true;
+    try{const packet=await makePhotoPackage(currentReport(),photoVersions);if(button.isConnected)fileDownload(packet,'arrow-witness-photos.json')}
+    catch(error){if(button.isConnected)openPanel('Package could not be exported','<p role="alert">'+esc(error.message)+'</p>')}
+    finally{if(button.isConnected)button.disabled=false}
+  };
+};
 $('brief').onclick=brief;
 $('inspect').onclick=$('edit').onclick=()=>inspect();
 $('guide').onclick=$('mode').onclick=guide;
 $('plan').onclick=planPanel;
 function replace(current,run){
   if(!events.length){run();return}
-  openPanel('Replace this field session?','<p>New readings are kept in this tab only. Export the plan before switching if you need to keep them.</p><div class="row-buttons"><button id="keep" class="outline">Export plan</button><button id="replace" class="dark">'+esc(current)+'</button></div>');
-  $('keep').onclick=()=>fileDownload(survey,'venue-plan.json');
+  openPanel('Replace this field session?','<p>Export a report to keep this plan, reading evidence and review history before switching. Photos stay in this tab.</p><div class="row-buttons"><button id="keep" class="outline">Export report</button><button id="replace" class="dark">'+esc(current)+'</button></div>');
+  $('keep').onclick=exportReport;
   $('replace').onclick=()=>{$('dialog').close();run()};
 }
 $('scenario').onchange=e=>{
   const value=e.target.value,n=Number(value);
   e.target.value=exerciseValue();
   const next=cardChoices.findIndex((_,i)=>value==='studio-'+(i+1));
+  if(value==='second-look')return startSecondLook();
   if(next>=0)return replace('Change plan',()=>openStudio(next));
   if(Number.isInteger(n)&&n>=0&&n<scenarios.length)replace('Change plan',()=>boot(pier(n),n));
 };
-$('reset').onclick=()=>replace('Reset readings',()=>studio===null?boot(original,caseId):openStudio(studio));
+$('reset').onclick=()=>replace(openedReport?'Reset to opened report':'Reset readings',()=>studio===null?boot(original,caseId,null,openedReport):openStudio(studio));
 
 function guide(){
   openPanel('Read the sign, then walk the plan',
@@ -301,11 +375,13 @@ function guide(){
   '<p class="fine">This tool tests a simplified model. It cannot validate real accessibility, gradients, door widths, local codes, or emergency routes.</p>');
 }
 function planPanel(){
-  openPanel('Bring your own plan','<p>Describe a small event as a list of signs and paths. A sign ID is one approach, facing one direction. Use separate IDs when viewing a junction from different sides.</p>'+
+  openPanel('Plans & reports','<h3 class="first-heading">Continue another operator’s review</h3><p>Open one report to restore the plan, reading evidence and history. Walks and proposals are recalculated. Imported evidence remains unverified; the ordinary report excludes photos and provider text. Photo packages include explicitly shared images.</p>'+
+    '<input id="report-file" type="file" accept=".json,application/json" hidden><button id="load-report" class="dark">'+icon('upload')+' Open a report</button><div id="report-error" role="alert"></div>'+
+    '<h3>Bring your own plan</h3><p>Describe a small event as a list of signs and paths. A sign ID is one approach, facing one direction. Use separate IDs when viewing a junction from different sides.</p>'+
     '<button id="design" class="accent">Create or edit a plan</button><p class="fine">Start from the current plan or a blank venue. Give each direction a destination, distance and any steps. Add up to 12 approaches and 12 starting walks.</p>'+
     '<h3>Import or export JSON</h3><p>Use an empty array for unreadable signs and include all plausible directions for ambiguous ones.</p>'+
     '<div class="row-buttons"><button id="template" class="outline">'+icon('download')+' Example</button><button id="save-file" class="outline">'+icon('download')+' Current plan</button></div>'+
-    '<input id="plan-file" type="file" accept=".json,application/json" hidden><button class="dark" id="load-plan">'+icon('upload')+' Import plan</button><p class="fine">Only plan data and arrow readings are exported. Photos stay in memory. Your own venue uses a schematic layout.</p><div id="error" role="alert"></div>'+
+    '<input id="plan-file" type="file" accept=".json,application/json" hidden><button class="dark" id="load-plan">'+icon('upload')+' Import plan</button><p class="fine">Current plan exports only paths and arrow readings, without review history or photos. Use Export report to hand over a review. Your own venue uses a schematic layout.</p><div id="error" role="alert"></div>'+
     '<h3>Practice on a table</h3><p><a target="_blank" rel="noopener" href="'+link+'/releases/download/v0.2.0/Arrow-Witness-Tabletop.zip">Download the Studio kit (ZIP)</a> for a board, five cut-out signs, three example plans and a guide. Or choose a Studio card in the field case menu.</p>');
   $('design').onclick=()=>{
     let dispose;
@@ -316,6 +392,26 @@ function planPanel(){
   };
   $('template').onclick=()=>fileDownload(pier(0),'pier-09.json');
   $('save-file').onclick=()=>fileDownload(survey,'venue-plan.json');
+  $('load-report').onclick=()=>$('report-file').click();
+  const reportInput=$('report-file');
+  reportInput.onchange=async e=>{
+    const file=e.target.files[0];if(!file)return;
+    try{
+      if(file.size>PACKAGE_LIMIT)throw Error('Use a photo package smaller than 8 MB or a report smaller than 256 KB.');
+      const content=await file.text();
+      const packet=JSON.parse(content)?.format==='arrow-witness-photo-package';
+      const restored=packet?await readPhotoPackage(content):readReport(content);
+      if($('report-file')!==reportInput)return;
+      if(packet){openIndependentPackage(restored);return}
+      const {survey:data,source:checked,solution:repair}=restored;
+      const proposal=repair.optimal?'Minimum '+repair.minimumChanges+' sign change'+(repair.minimumChanges===1?'':'s'):repair.complete?'No sign-only solution':'Search incomplete; no verified minimum';
+      openPanel('Review imported report','<p class="meta">Recalculated here · evidence unverified</p><h3>'+esc(data.title)+' → '+esc(data.target)+'</h3>'+
+        '<p>Destination '+esc(data.plan.goal)+' · '+esc(data.plan.nodes.find(n=>n.id===data.plan.goal).label)+'.</p><div class="note"><strong>'+checked.summary.passed+' of '+checked.summary.starts+' current walks pass</strong><p>'+restored.initialSource.summary.passed+' of '+checked.summary.starts+' passed at the first recorded readings. '+esc(proposal)+'. '+restored.events.length+' reading review'+(restored.events.length===1?'':'s')+' preserved.</p></div>'+
+        '<p>No imported verdict was used. The history is consistent with the supplied readings, but its source claims have not been verified. No photos or authenticated Nebius results are restored.</p><button id="open-report" class="accent">Continue with unverified evidence</button>');
+      $('open-report').onclick=()=>replace('Open report',()=>{$('dialog').close();boot(data,null,null,restored);announce('Report opened. Evidence unverified. '+$('audit-title').textContent)});
+    }catch(error){if($('report-file')===reportInput)ui('report-error',error.message)}
+    reportInput.value='';
+  };
   $('load-plan').onclick=()=>$('plan-file').click();
   const panel=$('plan-file');
   panel.onchange=async e=>{
@@ -330,11 +426,103 @@ function planPanel(){
   };
 }
 
+function photoViewer(description){
+  return '<div id="photo-review"><div id="pan-photo" role="region" aria-label="Photograph of the sign">'+
+    '<img id="panel-photo" alt="'+description+'"></div>'+
+    '<div class="magnify"><div role="group" aria-label="Photo zoom">'+
+    '<button data-scale-button="fit" aria-pressed="true">Fit</button>'+
+    '<button data-scale-button="full" aria-pressed="false">100%</button>'+
+    '<button data-scale-button="twice" aria-pressed="false">200%</button></div>'+
+    '<span class="fine" id="pan-tip">Zoom to check the lettering.</span></div></div>';
+}
+function enableZoom(){
+  const view=$('pan-photo'), img=$('panel-photo');
+  function setZoom(scale){
+    const fit=scale==='fit';
+    view.dataset.scale=scale;
+    // Centre on the image and let the browser handle touch, trackpad and keyboard panning.
+    if(fit){img.removeAttribute('width');view.removeAttribute('tabindex')}
+    else{img.width=img.naturalWidth*(scale==='twice'?2:1);view.tabIndex=0}
+    view.scrollLeft=(view.scrollWidth-view.clientWidth)/2;
+    view.scrollTop=(view.scrollHeight-view.clientHeight)/2;
+    for(const b of document.querySelectorAll('#photo-review [data-scale-button]'))
+      b.setAttribute('aria-pressed',String(b.dataset.scaleButton===scale));
+    ui('pan-tip',fit?'Zoom to check the lettering.':'Scroll the photo to move.');
+  }
+  for(const b of document.querySelectorAll('.magnify button')){
+    b.onclick=()=>{if(img.naturalWidth)setZoom(b.dataset.scaleButton)};
+  }
+  return ()=>setZoom('fit');
+}
+async function startSecondLook(){
+  const controller=new AbortController();
+  openPanel('Read the sign','<p id="envelope-progress" role="status">Opening the training photograph…</p>',
+    ()=>{controller.abort();$('dialog').classList.remove('solo')});
+  $('dialog').classList.add('solo');
+  const progress=$('envelope-progress');
+  try{
+    const restored=await exampleHandoff(controller.signal);
+    if(progress.isConnected&&$('dialog').open)openIndependentPackage(restored,true);
+  }catch{
+    if(progress.isConnected&&$('dialog').open){
+      progress.textContent='Could not open this photograph. Your current walk is unchanged.';
+      const retry=document.createElement('button');
+      retry.className='outline';retry.textContent='Try again';retry.onclick=startSecondLook;
+      $('panel').append(retry);
+    }
+  }
+}
+
+function openIndependentPackage(restored,exercise=false){
+  let index=restored.photos.length-1,chosen=[],decided=false;
+  function show(){
+    const image=restored.photos[index];
+    openPanel('Read the photo independently','<p>Which arrows belong to <strong>'+esc(restored.survey.target)+'</strong>? The plan and earlier readings stay hidden until you lock your answer.</p><div'+(restored.photos.length===1?' hidden':'')+'><label for="blind-photo">Photograph</label><select id="blind-photo">'+restored.photos.map((_,i)=>'<option value="'+i+'">Photo '+(i+1)+'</option>').join('')+'</select></div>'+photoViewer('Sign to read independently')+'<fieldset><legend>Visible arrows</legend><div id="directions">'+directions.map(d=>'<button data-dir="'+d+'" aria-pressed="false">'+dirIcon(d)+words[d]+'</button>').join('')+'</div><button id="unclear" class="outline" aria-pressed="false">No clear arrow</button></fieldset><button id="lock-reading" class="accent" disabled>Lock my reading</button>');
+    $('dialog').classList.add('solo');closePanel=()=>{$('dialog').classList.remove('solo')};
+    $('blind-photo').value=String(index);$('panel-photo').src=image.data;enableZoom();
+    $('blind-photo').onchange=e=>{index=Number(e.target.value);chosen=[];decided=false;show()};
+    $('directions').onclick=e=>{const d=e.target.closest('button')?.dataset.dir;if(!d)return;chosen=chosen.includes(d)?chosen.filter(x=>x!==d):[...chosen,d];decided=chosen.length>0;for(const b of $('directions').children)b.setAttribute('aria-pressed',String(chosen.includes(b.dataset.dir)));$('unclear').setAttribute('aria-pressed','false');$('lock-reading').disabled=!decided};
+    $('unclear').onclick=()=>{chosen=[];decided=true;for(const b of $('directions').children)b.setAttribute('aria-pressed','false');$('unclear').setAttribute('aria-pressed','true');$('lock-reading').disabled=false};
+    $('lock-reading').onclick=()=>{
+      if(!decided)return;
+      const locked=[...chosen],previous=[...restored.survey.readings[image.node]],next=structuredClone(restored.survey.readings);next[image.node]=locked;
+      const before=audit(restored.survey.plan,restored.survey.readings),after=audit(restored.survey.plan,next);
+      const repair=solve(restored.survey.plan,next,{budget:8000});
+      const minimum=result=>result.optimal?result.minimumChanges+' sign change'+(result.minimumChanges===1?'':'s'):result.complete?'No sign-only solution':'Search incomplete';
+      const older=image.eventIndex<Math.max(...restored.photos.filter(p=>p.node===image.node).map(p=>p.eventIndex));
+      const challenge=exercise?
+        '<div class="review-reference"><div class="meta">Training photo · NPS · public domain</div>'+
+        '<h3>One destination on two boards</h3><p>'+esc(sample.note)+'</p>'+
+        '<p>The first reading was staged for this exercise. The hall and its return passage are fictional. This does not describe the trail.</p>'+
+        '<a href="'+credit.source+'" rel="noopener noreferrer" target="_blank">See the original photograph</a></div>':'';
+      const changed=before.routes.map((route,i)=>({route,now:after.routes[i]}))
+        .filter(({route,now})=>route.ok!==now.ok)
+        .map(({route,now})=>'<li>'+esc(route.label)+' · '+esc(reasons[route.reason])+' → <strong>'+esc(reasons[now.reason])+'</strong></li>').join('');
+      const details=changed?'<ul class="outcome-delta">'+changed+'</ul>':'';
+      openPanel('Reading locked · compare consequences',challenge+'<p>Photo '+(index+1)+' · sign '+esc(image.node)+' · review '+image.eventIndex+'. Acquisition reading: '+esc(candidateLabel(image.reading))+'. Checksum '+esc(image.digest.slice(0,12))+'. Separate reading '+(image.links.length+1)+' · reader identity is not verified.</p>'+(older?'<p class="note warn">Earlier photo version. It is not the latest image for this sign and is not a new site observation.</p>':'')+'<p>Saved: '+esc(candidateLabel(previous))+'. Your locked reading: <strong>'+esc(candidateLabel(locked))+'</strong>.</p><div class="note"><p>'+before.summary.passed+'/'+before.summary.starts+' current walks pass → '+after.summary.passed+'/'+after.summary.starts+' with your reading.</p>'+details+'<p>Minimum correction: '+esc(minimum(restored.solution))+' → '+esc(minimum(repair))+'.</p></div><p>Only this sign varies. The included image checksum and reading/version link were checked locally; neither proves authenticity or a physical route. Import remains unverified.</p><div class="row-buttons"><button id="retain-independent" class="outline">Keep earlier reading</button><button id="save-independent" class="accent">Record locked reading & open walks</button></div>');
+      const finish=keep=>replace('Open photo review',()=>{
+        const saved=keep?previous:locked;
+        if(restored.events.length>=MAX_HISTORY){openPanel('Review limit reached','<p>Use a smaller report before adding another review.</p>');return}
+        const event={node:image.node,from:previous,to:saved,withoutHints:locked,by:'Imported · unverified · Second reading · '+sourceNames[restored.evidence.find(e=>e.id===image.node).source],method:'second-reader',evidenceSource:restored.evidence.find(e=>e.id===image.node).source,imported:true};
+        event.impact=readingImpact(restored.survey.plan,restored.survey.readings,event);
+        restored.events.push(event);restored.survey.readings[image.node]=saved;
+        const evidence=restored.evidence.find(e=>e.id===image.node);if(evidence.draft)evidence.draft.corrected=!evidence.draft.arrows.every(a=>saved.includes(a))||evidence.draft.arrows.length!==saved.length;
+        image.links.push({eventIndex:restored.events.length,reading:[...saved]});
+        $('dialog').close();boot(restored.survey,null,null,restored);move(image.node);announce('Independent reading recorded. Imported evidence remains unverified. '+$('audit-title').textContent);
+      });
+      $('save-independent').onclick=()=>finish(false);$('retain-independent').onclick=()=>finish(true);
+    };
+  }
+  show();
+}
+
 function buildSheet(){
   const changes=solution.optimal?solution.changes:[];
   let sheet='<p class="meta">Arrow Witness / '+(caseId===null?'Imported plan':'Field exercise')+'</p>'+
     '<h3>'+esc(survey.title)+' → '+esc(survey.target)+'</h3>'+
+    '<p>Destination '+esc(survey.plan.goal)+' · '+esc(labels(survey.plan.goal))+'.</p>'+
     '<p>'+esc($('proof').textContent)+'. '+source.summary.passed+' of '+source.summary.starts+' current walks pass.</p>';
+  if(openedReport)sheet+='<div class="note warn">Imported report. Evidence and source claims are unverified here. Outcomes were recalculated. Use the optional photo package to transfer saved images.</div>';
   if(priorities.length){
     sheet+='<h3>Recheck before printing new signs</h3><p>Ask a second reader to look without hints. Keep all directions that really appear for the destination.</p>'+
       priorities.map(p=>'<p>□ '+esc(name(p.node))+' · '+esc(candidateLabel(survey.readings[p.node]))+'</p>').join('');
@@ -349,11 +537,16 @@ function buildSheet(){
         '<p>□ Arrow installed &nbsp; □ Photo checked &nbsp; □ Walk repeated</p></section></div>';
     }
   }else sheet+='<p>'+esc($('verification').textContent)+'</p>';
+  if(reviewPlan.selection.coveredCount){
+    const nodes=reviewPlan.selection.nodes;
+    sheet+='<h3>Check another reading</h3><p>'+esc(lookSummary(reviewPlan))+'. Verify signs separately.</p>'+nodes.map(id=>'<p>□ '+esc(name(id))+' · inspect on site</p>').join('');
+  }
   sheet+='<h3>Walk checklist</h3>';
   sheet+=source.routes.map((r,i)=>{
     const after=solution.optimal?solution.after.routes[i]:null;
     return '<p>□ '+esc(r.label)+' · '+esc(reasons[r.reason])+(after?' → '+esc(after.path.join(' / '))+' · '+after.meters+' m':'')+'</p>';
   }).join('');
+  if(events.length)sheet+='<h3>Reading history</h3>'+events.map(event=>'<p>'+esc(name(event.node))+' · '+esc(candidateLabel(event.from))+' → '+esc(candidateLabel(event.to))+' · '+esc(event.by)+'</p>').join('');
   sheet+='<p class="fine">Simulation of the supplied paths and stair flags only. Check all physical conditions with venue staff. Never use for emergency wayfinding.</p>';
   return sheet;
 }
@@ -368,7 +561,7 @@ function inspect(blind=false){
   const id=selected,note=getNote(id),change=changeAt(id);
   let photo=note.photo,kind=note.kind,chosen=[...survey.readings[id]],reader=note.reader;
   let blurb=note.comment,reading=false,draft=null,photoError=false;
-  let revealed=false,firstReading=null,atRequest=null,needsChoice=false;
+  let revealed=false,firstReading=null,atRequest=null,needsChoice=false,sharePhoto=note.packagePhoto===true||kind==='New photo';
   const differs=(left,right)=>left.length!==right.length||left.some(a=>!right.includes(a));
   function resetDraft(){
     reader=draft=atRequest=null;
@@ -380,7 +573,7 @@ function inspect(blind=false){
   const extra=!independent&&caseId!==null&&change&&preview?'<button class="outline" id="load-test">Try corrected sample</button>':'';
   openPanel(independent?'Read sign '+id:name(id),
     '<p>Which direction is shown for <strong>'+esc(survey.target)+'</strong>? Check the image before saving.</p>'+
-    '<img id="panel-photo" alt="Current sign observation"><p class="fine" id="photo-status"></p>'+
+    photoViewer('Current sign observation')+'<p class="fine" id="photo-status"></p>'+
     '<input id="photo-input" type="file" accept="image/png,image/jpeg,image/webp" hidden>'+
     '<div class="row-buttons"><button id="load-photo" class="outline">'+icon('camera')+' New photo</button>'+extra+'</div>'+
     '<div class="note" id="reader-tools"><strong>'+(connected?'Nebius Token Factory':'Manual reading')+'</strong>'+
@@ -398,9 +591,14 @@ function inspect(blind=false){
     '</div><p class="fine">Select all plausible arrows. Clear every selection for unreadable evidence.</p></fieldset>'+
     '<button id="record" class="accent"></button>',()=>{activeURL++;cancelReading?.abort();cancelReading=null;$('dialog').classList.remove('solo')});
   $('dialog').classList.toggle('solo',independent);
+  const resetZoom=enableZoom();
   function refresh(){
     if(!stillOpen())return;
-    if(photo)$('panel-photo').src=photo;else $('panel-photo').removeAttribute('src');
+    if(photo!==$('panel-photo').getAttribute('src')){
+      if(photo)$('panel-photo').src=photo;else $('panel-photo').removeAttribute('src');
+      resetZoom();
+    }
+    $('photo-review').hidden=!photo;
     $('panel-photo').hidden=!photo;
     ui('photo-status',(independent&&!revealed?(photo?'Sign image':'Field reading'):kind)+(photo?' · session only':' · no photo'));
     $('reader-tools').hidden=independent&&!revealed;
@@ -417,8 +615,8 @@ function inspect(blind=false){
       ui('choice-help', needsChoice?'Check the image. Choose a reading or adjust the arrows below. If both appear, mark both.':
         'Selected for review · '+candidateLabel(chosen)+'. Check against the image before recording.');
     }
-    $('record').disabled=reading||photoError||needsChoice;
-    ui('record',independent&&!revealed?'Compare my reading':needsChoice?'Choose arrows first':'Record '+candidateLabel(chosen).toLowerCase()+' & recheck');
+    $('record').disabled=reading||photoError||needsChoice||events.length>=MAX_HISTORY;
+    ui('record',events.length>=MAX_HISTORY?'Review limit reached · export report':independent&&!revealed?'Compare my reading':needsChoice?'Choose arrows first':'Record '+candidateLabel(chosen).toLowerCase()+' & recheck');
     ui('read-result',blurb);
     $('read-result').className=blurb?'note warn':'';
   }
@@ -440,7 +638,7 @@ function inspect(blind=false){
     setChoice(chosen.includes(d)?chosen.filter(x=>x!==d):[...chosen,d]);
   };
   if($('load-test'))$('load-test').onclick=()=>{
-    photoError=false;photo=specimen(id,[change.arrow],survey.target,true);kind='Corrected sample';chosen=[];resetDraft();
+    sharePhoto=false;photoError=false;photo=specimen(id,[change.arrow],survey.target,true);kind='Corrected sample';chosen=[];resetDraft();
     blurb='This is an illustrated retake. Select the new arrow yourself or let the configured model read it.';refresh();
   };
   $('load-photo').onclick=()=>$('photo-input').click();
@@ -449,7 +647,8 @@ function inspect(blind=false){
     e.target.value='';reading=true;refresh();
     try{
       const data=await compress(f);if(!stillOpen())return;
-      photoError=false;photo=data;kind='New photo';resetDraft();chosen=[];
+      const clean=await sanitizePhoto(data);if(!stillOpen())return;sharePhoto=true;
+      photoError=false;photo=clean.data;kind='New photo';resetDraft();chosen=[];
       blurb='Previous reading cleared. Check the new image before recording.';
     }catch{photoError=true;blurb='Image not loaded. The previous reading is unchanged. Choose another JPEG, PNG or WebP under 12 MB or close this panel.'}
     finally{reading=false;refresh()}
@@ -474,8 +673,8 @@ function inspect(blind=false){
     }catch(error){blurb=error.message+(draft?' Previous draft retained.':' Selection unchanged.')}
     finally{if(stillOpen()){reading=false;cancelReading=null;refresh()}}
   };
-  $('record').onclick=()=>{
-    if(reading||photoError||needsChoice)return;
+  $('record').onclick=async()=>{
+    if(reading||photoError||needsChoice||events.length>=MAX_HISTORY)return;
     const before=[...survey.readings[id]];
     if(independent&&!revealed){
       firstReading=[...chosen];
@@ -485,14 +684,31 @@ function inspect(blind=false){
       $('read-result').scrollIntoView({block:'center'});
       return;
     }
+    let savedImage=null;
+    if(sharePhoto&&photo){
+      reading=true;refresh();try{savedImage=await storedPhoto(photo)}catch(error){blurb=error.message;reading=false;refresh();return}
+      reading=false;if(!stillOpen())return;
+      const existing=photoVersions.find(p=>p.node===id&&p.digest===savedImage.digest);
+      if(!existing&&photoVersions.length>=MAX_PHOTOS){blurb='Photo acquisition limit reached (12). Export before starting a new survey.';refresh();return}
+      if(!existing&&new TextEncoder().encode(JSON.stringify([...photoVersions,savedImage])).length>7*1024*1024){blurb='Photo storage limit reached. Export before starting a new survey.';refresh();return}
+    }
     if(reader)reader={...reader,reviewed:true,corrected:differs(reader.arrows,chosen)};
     const by=(independent?'Second reading · ':'')+(draft?'Nebius + review':'Manual');
-    const event={node:id,from:before,to:[...chosen],by:by+' · '+kind,...(independent?{withoutHints:firstReading}:{}),
+    const inherited=note.imported===true&&kind===note.kind&&!draft;
+    const evidenceSource=inherited?(note.sourceCode??'plan'):sourceCode(kind);
+    const method=independent?(draft?'second-reader-model':'second-reader'):(draft?'model-review':'manual');
+    const event={node:id,from:before,to:[...chosen],by:(inherited?'Imported · unverified · ':'')+by+' · '+(inherited?sourceNames[evidenceSource]:kind),method,evidenceSource,imported:inherited,...(independent?{withoutHints:firstReading}:{}),
       ...(draft?{draft:reader,beforeRequest:atRequest}:{})};
     if(independent||draft)event.impact=readingImpact(survey.plan,survey.readings,event);
     events.push(event);
+    if(savedImage){
+      const image=photoVersions.find(p=>p.node===id&&p.digest===savedImage.digest);
+      const link={eventIndex:events.length,reading:[...chosen]};
+      if(image)image.links.push(link);else photoVersions.push({node:id,target:survey.target,...link,links:[link],...savedImage});
+      photo=savedImage.data;
+    }
     survey.readings[id]=chosen;
-    notes.set(id,{photo,kind,reader,comment:draft?'Last model draft: '+candidateLabel(reader.arrows)+'. '+draft.evidence:''});
+    notes.set(id,{photo,kind,reader,packagePhoto:sharePhoto,sourceCode:evidenceSource,imported:inherited,...(inherited&&note.claimedDraft?{claimedDraft:{...note.claimedDraft,corrected:differs(note.claimedDraft.arrows,chosen)}}:{}),comment:draft?'Last model draft: '+candidateLabel(reader.arrows)+'. '+draft.evidence:''});
     $('dialog').close();review();
     announce('Reading recorded. '+$('audit-title').textContent);
   };
@@ -510,6 +726,6 @@ async function start(){
   await document.fonts.ready;
   const drill=cardChoices.findIndex((_,i)=>location.hash==='#studio-'+(i+1));
   if(drill>=0)openStudio(drill);
-  else boot(pier(0),0);
+  else {boot(pier(0),0);if(location.hash==='#second-look')await startSecondLook()}
 }
 await start();

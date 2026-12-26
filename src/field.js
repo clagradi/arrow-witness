@@ -36,6 +36,11 @@ export function unpack(input){
   if(plan.nodes.length<2||plan.nodes.length>13||plan.starts.length>12)throw Error('Use 2–13 locations (including the destination) and at most 12 starts.');
   if([...plan.nodes,...plan.starts].some(r=>!label(r.label)||!/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,15}$/.test(r.id)))throw Error('Every location and start needs a label and a short alphanumeric ID, up to 16 characters.');
   if(plan.starts.some(s=>s.node===plan.goal))throw Error('Choose a start other than the destination.');
+  const destination=plan.nodes.find(n=>n.id===plan.goal);
+  // The text sent to a reader and the physical endpoint must name the same
+  // destination. An imported file cannot silently assert that two rooms match.
+  const identity=s=>s.normalize('NFKC').trim().replace(/\s+/gu,' ').toLowerCase();
+  if(identity(target)!==identity(destination.label))throw Error('Destination mismatch: the sign target and destination location must have the same name. Correct the plan before opening it.');
   // Rebuild a canonical file. Imported application state, photos and metadata never pass through.
   return {version:1,title,target,plan:{
     goal:plan.goal,
@@ -62,7 +67,7 @@ export function candidateLabel(arrows){
 }
 export function eventReport(survey,source,solution,checkpoints){
   const nodeLabel=id=>survey.plan.nodes.find(n=>n.id===id).label;
-  return {venue:survey.title,target:survey.target,scope:'Simulation of the supplied approaches and stair markings only. Verify in person.',
+  return {venue:survey.title,target:survey.target,destination:{id:survey.plan.goal,label:nodeLabel(survey.plan.goal)},scope:'Simulation of the supplied approaches and stair markings only. Verify in person.',
     baseline:source.routes.map(({id,label,reason,path,arrows})=>({id,label,reason,path,arrows})),
     status:solution.status, ...(solution.optimal?{minimum:solution.minimumChanges}:{}),
     scenariosChecked:solution.explored,
