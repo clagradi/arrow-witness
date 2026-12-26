@@ -2,7 +2,7 @@ import {audit,solve} from './src/graph.js';
 import {directions,words,reasons,scenarios,pier,unpack,fileLimit,asText,candidateLabel} from './src/field.js';
 import {makeReport,readReport,MAX_HISTORY,sourceNames,sourceCode} from './src/handoff.js';
 import {makePhotoPackage,readPhotoPackage,sanitizePhoto,storedPhoto,PACKAGE_LIMIT,MAX_PHOTOS} from './src/photo-package.js';
-import {exampleHandoff,credit,sample} from './src/field-envelope.js';
+import {exampleHandoff,credit,sample,photoFinding} from './src/field-envelope.js';
 import {atlas} from './src/atlas.js';
 import {fieldPlans,CARDS} from './src/tabletop.js';
 import {mountDesigner} from './src/designer.js';
@@ -496,6 +496,82 @@ function enableZoom(){
     if(img.complete&&img.naturalWidth)loadOverview();
   };
 }
+const differs=(left,right)=>left.length!==right.length||left.some(a=>!right.includes(a));
+async function requestPhotoReading(image,target,signal){
+  const res=await fetch('./api/read',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({image,target}),signal});
+  const result=await res.json();
+  if(!res.ok)throw Error(result?.error?.message||'No draft returned. Read this sign manually.');
+  if(!Array.isArray(result?.arrows)||new Set(result.arrows).size!==result.arrows.length||
+    result.arrows.some(d=>!directions.includes(d))||!['model','provider','evidence','text'].every(k=>typeof result[k]==='string'))
+    throw Error('Unusable reading. Check the arrows manually.');
+  return result;
+}
+
+// A reviewer commits to a reading before the model can see the photo. The
+// reviewer can still select either human answer. A model cannot cast that vote.
+function opinionControl(target){
+  if(!connected)return '';
+  return '<section class="opinion" aria-labelledby="opinion-title">'+
+    '<h3 id="opinion-title">Would the model send visitors the same way?</h3>'+
+    '<p class="fine" id="opinion-terms">Send this photo and “'+esc(target)+'” to NVIDIA Nemotron 3.5 Super VL on Nebius Token Factory. Your map and answers stay here. Check for private details first. One request may cost credits.</p>'+
+    '<button id="compare-nebius" class="outline" aria-describedby="opinion-terms">Ask Nebius to read this photo</button>'+
+    '<div id="opinion-result" role="status" aria-atomic="true"></div></section>';
+}
+
+function opinionResult(result,survey,image,locked,after,exercise){
+  const readings={...survey.readings,[image.node]:result.arrows};
+  const proposed=audit(survey.plan,readings);
+  const same=!differs(result.arrows,locked);
+  const heading=!result.arrows.length?'The model could not read an arrow.':
+    same?'The model agrees with your arrows.':'The model read different arrows.';
+  const score=(label,reading,report)=>'<div><dt>'+label+'</dt><dd>'+esc(candidateLabel(reading))+
+    ' · <strong>'+report.summary.passed+'/'+report.summary.starts+' arrive</strong></dd></div>';
+  const changed=proposed.routes.flatMap((route,i)=>{
+    const from=after.routes[i];
+    if(from.reason===route.reason)return [];
+    return ['<li>'+esc(route.label)+' · '+esc(reasons[from.reason])+' → <strong>'+esc(reasons[route.reason])+'</strong></li>'];
+  }).join('');
+  return '<p><strong>'+heading+'</strong></p><dl>'+
+    score('Your reading',locked,after)+score('Nebius draft',result.arrows,proposed)+'</dl>'+
+    (changed?'<ul class="outcome-delta">'+changed+'</ul>':'<p>The arrival outcomes are unchanged.</p>')+
+    (exercise?'<p class="training-finding"><strong>Photo key · draft</strong> '+esc(photoFinding(result.arrows))+'</p>':'')+
+    '<p class="fine">'+esc(result.evidence)+'</p><p class="fine">'+esc(result.model)+' · Draft only. Choose which human reading to keep.</p>';
+}
+
+function offerOpinion(survey,image,locked,after,exercise){
+  const ask=$('compare-nebius'),output=$('opinion-result');
+  const decisions=[$('retain-independent'),$('save-independent')];
+  let draft=null;
+  const controller=new AbortController();
+  const current=()=>output.isConnected&&$('dialog').open&&!controller.signal.aborted;
+  ask.onclick=async()=>{
+    if(ask.disabled||!current())return;
+    ask.disabled=true;
+    for(const button of decisions)button.disabled=true;
+    output.textContent='Reading the photograph in isolation…';
+    try{
+      const answer=await requestPhotoReading(image.data,survey.target,controller.signal);
+      if(!current())return;
+      output.innerHTML=opinionResult(answer,survey,image,locked,after,exercise);
+      // Persist only the arrows. Image text and free-form evidence stay here.
+      draft=[...answer.arrows];
+      ask.hidden=true;
+      $('opinion-terms').hidden=true;
+    }catch(error){
+      if(!current())return;
+      output.textContent=error.message+' No model reading was saved. You can continue with your answer.';
+      ask.disabled=false;
+    }finally{
+      if(current()){
+        for(const button of decisions)button.disabled=false;
+        output.scrollIntoView({block:'nearest'});
+      }
+    }
+  };
+  return {cancel:()=>controller.abort(),draft:()=>draft};
+}
+
 async function startSecondLook(){
   const controller=new AbortController();
   openPanel('Read the sign','<p id="envelope-progress" role="status">Opening the training photograph…</p>',
@@ -535,20 +611,36 @@ function openIndependentPackage(restored,exercise=false){
       const challenge=exercise?
         '<div class="review-reference"><div class="meta">Training photo · NPS · public domain</div>'+
         '<h3>One destination on two boards</h3><p>'+esc(sample.note)+'</p>'+
-        '<p>The first reading was staged for this exercise. The hall and its return passage are fictional. This does not describe the trail.</p>'+
+        '<p class="training-finding"><strong>Your reading</strong> · '+esc(photoFinding(locked))+'</p>'+
+        '<p class="fine">The first reading and hall are staged. The trail is not under review.</p>'+
         '<a href="'+credit.source+'" rel="noopener noreferrer" target="_blank">See the original photograph</a></div>':'';
       const changed=before.routes.map((route,i)=>({route,now:after.routes[i]}))
         .filter(({route,now})=>route.ok!==now.ok)
         .map(({route,now})=>'<li>'+esc(route.label)+' · '+esc(reasons[route.reason])+' → <strong>'+esc(reasons[now.reason])+'</strong></li>').join('');
       const details=changed?'<ul class="outcome-delta">'+changed+'</ul>':'';
-      openPanel('Reading locked · compare consequences',challenge+'<p>Photo '+(index+1)+' · sign '+esc(image.node)+' · review '+image.eventIndex+'. Acquisition reading: '+esc(candidateLabel(image.reading))+'. Checksum '+esc(image.digest.slice(0,12))+'. Separate reading '+(image.links.length+1)+' · reader identity is not verified.</p>'+(older?'<p class="note warn">Earlier photo version. It is not the latest image for this sign and is not a new site observation.</p>':'')+'<p>Saved: '+esc(candidateLabel(previous))+'. Your locked reading: <strong>'+esc(candidateLabel(locked))+'</strong>.</p><div class="note"><p>'+before.summary.passed+'/'+before.summary.starts+' current walks pass → '+after.summary.passed+'/'+after.summary.starts+' with your reading.</p>'+details+'<p>Minimum correction: '+esc(minimum(restored.solution))+' → '+esc(minimum(repair))+'.</p></div><p>Only this sign varies. The included image checksum and reading/version link were checked locally; neither proves authenticity or a physical route. Import remains unverified.</p><div class="row-buttons"><button id="retain-independent" class="outline">Keep earlier reading</button><button id="save-independent" class="accent">Record locked reading & open walks</button></div>');
+      let opinion;
+      // Stay over a blank backdrop. The plan behind this import belongs to
+      // the previous session until a human confirms the new reading.
+      openPanel('Reading locked · compare consequences','<div class="meta review-venue">'+esc(restored.survey.title)+'</div>'+challenge+'<p>Photo '+(index+1)+' · sign '+esc(image.node)+' · review '+image.eventIndex+'. Acquisition reading: '+esc(candidateLabel(image.reading))+'. Checksum '+esc(image.digest.slice(0,12))+'. Separate reading '+(image.links.length+1)+' · reader identity is not verified.</p>'+(older?'<p class="note warn">Earlier photo version. It is not the latest image for this sign and is not a new site observation.</p>':'')+'<p>Saved: '+esc(candidateLabel(previous))+'. Your locked reading: <strong>'+esc(candidateLabel(locked))+'</strong>.</p><div class="note"><p>'+before.summary.passed+'/'+before.summary.starts+' current walks pass → '+after.summary.passed+'/'+after.summary.starts+' with your reading.</p>'+details+'<p>Minimum correction: '+esc(minimum(restored.solution))+' → '+esc(minimum(repair))+'.</p></div>'+opinionControl(restored.survey.target)+'<p class="fine">Only this sign varies. The included image checksum and reading/version link were checked locally; neither proves authenticity or a physical route. Import remains unverified.</p><div class="row-buttons"><button id="retain-independent" class="outline">Keep earlier reading</button><button id="save-independent" class="accent">Record locked reading & open walks</button></div>',()=>{
+        opinion?.cancel();$('dialog').classList.remove('solo');
+      });
+      $('dialog').classList.add('solo');
+      if(connected)opinion=offerOpinion(restored.survey,image,locked,after,exercise);
       const finish=keep=>replace('Open photo review',()=>{
         const saved=keep?previous:locked;
         if(restored.events.length>=MAX_HISTORY){openPanel('Review limit reached','<p>Use a smaller report before adding another review.</p>');return}
-        const event={node:image.node,from:previous,to:saved,withoutHints:locked,by:'Imported · unverified · Second reading · '+sourceNames[restored.evidence.find(e=>e.id===image.node).source],method:'second-reader',evidenceSource:restored.evidence.find(e=>e.id===image.node).source,imported:true};
+        const evidence=restored.evidence.find(e=>e.id===image.node);
+        const reading=opinion?.draft();
+        const event={node:image.node,from:previous,to:saved,withoutHints:locked,
+          by:'Imported · unverified · Second reading · '+(reading?'Nebius + review · ':'')+sourceNames[evidence.source],
+          method:reading?'second-reader-model':'second-reader',evidenceSource:evidence.source,imported:true};
+        if(reading){
+          event.beforeRequest=[...locked];
+          event.draft={arrows:reading,reviewed:true,corrected:differs(reading,saved)};
+          evidence.draft=event.draft;
+        }else if(evidence.draft)evidence.draft.corrected=differs(evidence.draft.arrows,saved);
         event.impact=readingImpact(restored.survey.plan,restored.survey.readings,event);
         restored.events.push(event);restored.survey.readings[image.node]=saved;
-        const evidence=restored.evidence.find(e=>e.id===image.node);if(evidence.draft)evidence.draft.corrected=!evidence.draft.arrows.every(a=>saved.includes(a))||evidence.draft.arrows.length!==saved.length;
         image.links.push({eventIndex:restored.events.length,reading:[...saved]});
         $('dialog').close();boot(restored.survey,null,null,restored);move(image.node);announce('Independent reading recorded. Imported evidence remains unverified. '+$('audit-title').textContent);
       });
@@ -604,7 +696,6 @@ function inspect(blind=false){
   let photo=note.photo,kind=note.kind,chosen=[...survey.readings[id]],reader=note.reader;
   let blurb=note.comment,reading=false,draft=null,photoError=false;
   let revealed=false,firstReading=null,atRequest=null,needsChoice=false,sharePhoto=note.packagePhoto===true||kind==='New photo';
-  const differs=(left,right)=>left.length!==right.length||left.some(a=>!right.includes(a));
   function resetDraft(){
     reader=draft=atRequest=null;
     needsChoice=false;
@@ -702,11 +793,8 @@ function inspect(blind=false){
     refresh();
     cancelReading=new AbortController();
     try{
-      const res=await fetch('./api/read',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:photo,target:survey.target}),signal:cancelReading.signal});
-      const result=await res.json();
+      const result=await requestPhotoReading(photo,survey.target,cancelReading.signal);
       if(!stillOpen())return;
-      if(!res.ok)throw Error(result.error?.message||'No draft returned. Read this sign manually.');
-      if(!Array.isArray(result.arrows)||result.arrows.some(d=>!directions.includes(d)))throw Error('Unusable reading. Check the arrows manually.');
       draft=result;atRequest=requestSelection;
       needsChoice=differs(atRequest,result.arrows);
       reader={model:result.model,provider:result.provider,arrows:[...result.arrows],reviewed:false,corrected:false};
