@@ -183,3 +183,76 @@ footer a{font-weight:655}
   .token{font-size:.8rem;gap:2px}.token svg{width:14px}.assign-row h3{font-size:.86rem}
 }
 @media print{body{background:white}header,button,.actions,.choices,summary,#return-visit,details:not([open]),.pin-stamp{display:none!important}.wrap{width:100%}.experiment{color:var(--ink);background:#fff;border:1px solid currentColor;break-inside:avoid}.experiment *{color:var(--ink)!important}.photo-card,.cluster{break-inside:avoid}.photo{height:220px}.pair{grid-template-columns:repeat(2,1fr)}}
+
+/* The first pass stays a pair of photographs. The proof sheet unfolds at compare. */
+.inline{padding:7px 0;color:var(--green);font-size:.92rem;line-height:1.26;text-align:left}
+.inline:hover{text-decoration:underline;text-underline-offset:4px}
+#partner-strip{margin:-15px 0 11px}
+#partner-entry,#partner-active,.copy-line,.face-row,.face-choices,.face-check,.reading b,.face-row h3,.arithmetic{
+  display:flex;align-items:center;gap:14px
+}
+#partner-entry>span{font:500 1rem Plex,monospace;color:#818e87}
+#partner-entry svg{flex-shrink:0}
+#partner-active{font-size:.97rem;justify-content:space-between;color:var(--green)}
+#partner-active p{font-weight:620}
+#partner-exit{flex-shrink:0;text-decoration:underline;text-underline-offset:3px}
+#partner-error:not(:empty){border-left:3px solid currentColor;padding:6px 12px;color:var(--red)}
+#crosscheck{margin-top:19px;border-block:1px solid #9faea2}
+.face-row{gap:20px;justify-content:space-between;border-bottom:1px solid var(--border);padding:16px 3px}
+.face-row h3{flex-basis:25%;gap:11px;font-size:1.08rem;letter-spacing:-.02em}
+.face-row h3 b{font:500 1rem Plex,monospace;display:grid;place-items:center;background:var(--accent);height:28px;width:28px;flex-shrink:0;border-radius:4px}
+.face-choices{flex:1;gap:8px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.reading span{font-size:.84rem;color:var(--muted)}
+.reading b{gap:6px;line-height:1.4;margin-top:3px;font-size:1.15rem;font-weight:635;letter-spacing:-.015em}
+.reading svg{height:1.2em;width:1.2em;flex-shrink:0}
+.face-check{flex-basis:24%;justify-content:flex-end;color:var(--red);font-size:.91rem;gap:15px}
+.face-row[data-status=match] .face-check,.reading:last-child{color:var(--green)}
+.face-row:not([data-status=match]) .reading:nth-child(-n+2) b{color:var(--red)}
+.face-check button{white-space:nowrap;min-width:57px;text-decoration:underline;text-underline-offset:3px}
+.arithmetic{padding:21px 0;justify-content:space-between;gap:22px}
+.arithmetic button{flex-shrink:0}
+#reader-totals{font-size:clamp(1.33rem,2.4vw,2rem);font-weight:700;letter-spacing:-.043em;line-height:1.15;margin:6px 0}
+#total-note{max-width:660px}
+#previous-model:not([hidden]){margin:0 0 15px}
+.pass-on{margin:17px 0 22px}
+#invite-detail{margin-top:10px;font-size:.95rem;max-width:700px}
+.copy-line{margin-top:10px;gap:10px}
+#partner-link{min-width:0;flex:1;padding:13px;border:1px solid #849384;border-radius:6px;background:var(--paper);color:var(--ink);font:500 .87rem Plex,monospace}
+#copy-message:not(:empty),#save-info{margin:5px 0 9px;color:var(--green)}
+@media(max-width:900px){
+  .face-row{gap:14px}.face-row h3{font-size:1rem}
+  .face-check{font-size:.85rem;gap:9px}
+  .reading b{font-size:1rem}
+}
+@media(max-width:740px){
+  #partner-strip{margin:0 0 13px}
+  #partner-entry{justify-content:space-between;gap:13px}
+  #partner-entry button{font-size:.86rem}
+  #partner-entry>span{display:none}
+  #partner-open{text-align:right}
+  #partner-active{font-size:.9rem}
+  .face-row{align-items:stretch;flex-direction:column;gap:10px;padding:15px 0}
+  .face-check{justify-content:space-between;min-height:24px}
+  .face-check,.face-row h3{flex-basis:auto}
+  .arithmetic{flex-direction:column;align-items:flex-start;gap:12px}
+  .face-check button{font-size:.88rem}
+  .face-choices{gap:4px}.reading b{gap:3px;font-size:.98rem}
+  .copy-line button{padding-inline:11px}
+}
+@media(max-width:365px){
+  #partner-entry svg{display:none}
+  .reading b{font-size:.89rem}.reading span{font-size:.8rem}
+  .reading svg{width:17px;height:17px}
+}
+@media print{#partner-strip,.pass-on,#save-info{display:none}#crosscheck{break-inside:avoid}}
+
+
+#face-editor{padding:0;margin:15px 0 0;border:none;min-width:0}
+#face-editor legend{font-weight:685;padding:0}
+#face-editor .choices{padding:10px 0 0}
+#face-editor .choice:hover{color:#fff;background:var(--ink)}
+.recheck-note{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 14px;background:#e2eee5;border-bottom:1px solid var(--border)}
+.recheck-note button{flex-shrink:0;text-decoration:underline;text-underline-offset:3px}
+#recheck-message:not(:empty){font-size:.92rem;margin:11px 0;color:var(--muted)}
+@media(max-width:740px){.recheck-note{font-size:.9rem;padding-inline:8px}#face-editor .choices{gap:4px}#face-editor .choice{padding-inline:1px}}
+@media print{#face-editor,#recheck-message{display:none}}

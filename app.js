@@ -88,6 +88,7 @@ function boot(data,n,round=null,restored=null){
   const drills=document.createElement('optgroup');
   drills.label='Read without hints';
   drills.append(new Option('Longmire · photograph','second-look'));
+  drills.append(new Option('Acadia · two posts','acadia'));
   for(const [i,card] of cardChoices.entries())drills.append(new Option('Studio · card '+card.number,'studio-'+(i+1)));
   $('scenario').replaceChildren(...allSamples(),drills);
   if(n===null&&studio===null)$('scenario').append(new Option('Imported plan','imported'));
@@ -358,6 +359,12 @@ $('scenario').onchange=e=>{
   e.target.value=exerciseValue();
   const next=cardChoices.findIndex((_,i)=>value==='studio-'+(i+1));
   if(value==='second-look')return startSecondLook();
+  if(value==='acadia')return openPanel('One pin. Two signs.',
+    '<div class="acadia-preview"><img src="./public/signs/acadia-path.jpg" alt="Beach overlook post"><img src="./public/signs/acadia-upper.jpg" alt="Post at the top of the stairs"></div>'+
+    '<p>The catalog puts both of these photos in exactly the same place. Would you put their arrows on one sign?</p>'+
+    '<p>Read the posts alone or see how your choices compare with a practice partner. Your current walk stays open in this tab.</p>'+
+    '<div class="acadia-links"><a href="./pin.html#second=practice" target="_blank" rel="noopener">Try a practice partner ↗</a><a href="./pin.html" target="_blank" rel="noopener">Read on my own ↗</a></div>'+
+    '<p class="fine">Sand Beach, Acadia National Park. Photographs by Aislinn Gara Grady, National Park Service.</p>');
   if(next>=0)return replace('Change plan',()=>openStudio(next));
   if(Number.isInteger(n)&&n>=0&&n<scenarios.length)replace('Change plan',()=>boot(pier(n),n));
 };

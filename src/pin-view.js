@@ -1,6 +1,7 @@
 import { compareImport, destination, pairReport, posts, referenceSheet } from './acadia.js';
 import { auditPins, readPinDocument, sheetText } from './pin-audit.js';
 import { photoData } from './photo-data.js';
+import { setupPartner } from './partner-view.js';
 
 const $ = id => document.getElementById(id);
 const el = (tag, cls, copy) => {
@@ -53,7 +54,7 @@ function refreshCount() {
   const n = answers.filter(Boolean).length;
   $('count').textContent = n === 0 ? 'Choose one answer under each photo.' :
     n === 1 ? 'One more reading. Choose Unsure if the carving is unclear.' : 'Both recorded. You can still change either answer.';
-  $('lock').disabled = n < 2;
+  $('lock').disabled = n < 2 || partner.waiting();
 }
 
 function photoCard(photo,index) {
@@ -134,6 +135,13 @@ function photoCard(photo,index) {
       answer.hidden = false;
       showPhoto('zoom');
     },
+    inspect(editor) {
+      showPhoto('zoom');
+      answer.append(editor);
+      label.tabIndex = -1;
+      label.focus({preventScroll:true});
+      card.scrollIntoView({block:'center'});
+    },
     reset() {
       choices.hidden = false;
       for (const b of choices.children) pressed(b,false);
@@ -198,8 +206,14 @@ $('third').addEventListener('toggle',() => {
     'Three photos, one group on hold. We leave the third reading blank and skip the merge count for the whole group.' : '';
 });
 $('sample').onclick = () => saveJSON('acadia-observations.json',referenceSheet(true));
+const partner = setupPartner({
+  el, arrow, words, saveJSON, answers, isLocked: () => locked,
+  inspect: (index,editor) => cards[index].inspect(editor), refreshCount,
+});
+partner.openLink();
+
 $('lock').onclick = () => {
-  if (locked || answers.some(a => !a)) return;
+  if (locked || partner.waiting() || answers.some(a => !a)) return;
   locked = true;
   cards.forEach(c => c.reveal());
   $('choice-bar').hidden = true;
@@ -212,6 +226,7 @@ $('lock').onclick = () => {
     match === 2 ? 'Your readings agree with the editor. Even two correct observations can give a misleading result when combined.' :
     'The editor reads Ahead on A and Right on B. You can inspect each carving above. The simulation below keeps your observations separate.';
   $('reveal').hidden = false;
+  partner.reveal();
   readerControls();
   compare('union');
   // Keep the two marked photographs visible on wide screens when the result fits below them.
@@ -229,6 +244,7 @@ $('restart').onclick = () => {
   locked = false;
   answers.fill(null);
   drafts.fill(null);
+  partner.reset();
   $('third').open = false;
   $('reveal').hidden = true;
   $('choice-bar').hidden = false;
