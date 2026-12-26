@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172d31">
+  <meta name="description" content="Can you catch a missing direction? Read twelve labels on four real signposts, then try the same arrows in a fictional junction.">
+  <title>Real signs · Arrow Witness</title>
+  <link rel="icon" href="./public/mark.svg" type="image/svg+xml">
+  <link rel="preload" href="./public/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./photos.css">
+  <script type="module" src="./src/photo-reader.js"></script>
+</head>
+<body>
+<a href="#work" class="skip">Skip to photo exercise</a>
+<header class="mast"><nav class="wrap" aria-label="Workspace">
+  <a class="brand" href="./"><img width="34" height="34" src="./public/mark.svg" alt="">Arrow Witness</a>
+  <a class="return" href="./"><span data-i="map"></span>Sign walk</a>
+</nav></header>
+<main id="work" class="wrap">
+  <noscript>Enable JavaScript to read the photos and check your work.</noscript>
+  <section id="exercise" aria-label="Photo exercise" hidden>
+    <div class="roll">
+      <div class="roll-title"><span class="meta">Real signs</span><span class="mono" id="counter"></span></div>
+      <ol aria-label="Reading progress" id="progress"></ol>
+      <span class="mono" id="marks"></span>
+    </div>
+    <div class="reader">
+      <div class="head">
+        <p class="meta">Find the arrows for</p>
+        <h1 id="target" tabindex="-1"></h1>
+      </div>
+      <figure>
+        <div class="photo">
+          <div class="frame" id="frame" aria-busy="true">
+            <img id="image" alt="">
+            <p id="unavailable" hidden>Could not load this photograph. <button class="outline" id="reload">Try again</button></p>
+          </div>
+          <div class="tools">
+            <span class="where"><span data-i="map-pin"></span><span id="place"></span></span>
+            <button type="button" class="outline" id="toggle" aria-controls="frame"><span data-i="focus"></span><span id="toggle-copy">Full photo</span></button>
+            <a id="zoom" class="icon" target="_blank" rel="noopener" aria-label="Open full image in a new tab" title="Open full image in a new tab"><span data-i="maximize-2"></span></a>
+          </div>
+        </div>
+        <figcaption>
+          <a id="source" target="_blank" rel="noopener noreferrer"></a> · <a id="license" target="_blank" rel="noopener noreferrer"></a>
+          <span> · Wikimedia Commons preview</span>
+        </figcaption>
+        <section id="fork" aria-label="Fictional junction replay" hidden>
+          <div class="fork-tools">
+            <h2>Fictional hall</h2>
+            <div role="group" aria-label="Arrows to simulate">
+              <button id="solo" aria-pressed="false">Left only</button>
+              <button id="both" aria-pressed="true">Both</button>
+            </div>
+          </div>
+          <svg viewBox="0 0 360 105" id="fork-svg" aria-hidden="true">
+            <path d="M56 42H180V93M180 42H281C330 42 330 88 284 88H228Q207 88 207 67V58" class="rails"/>
+            <path d="M179 86V42H56" class="route"/>
+            <path d="M85 34L75 42L85 50" class="route"/>
+            <g class="detour">
+              <path d="M189 42H281C330 42 330 88 284 88H228Q207 88 207 67V58" class="route"/>
+              <path d="M254 34L264 42L254 50M199 68L207 58L215 68" class="route"/>
+              <text x="260" y="21">Loop</text>
+            </g>
+            <rect x="7" y="25" width="56" height="34" rx="7" fill="#14654e"/>
+            <text x="35" y="47" fill="white">Hall</text>
+            <circle cx="180" cy="42" r="10" stroke="#172d31" stroke-width="3" fill="#ffdc4c"/>
+            <text x="180" y="20" fill="#172d31">Sign</text>
+            <text x="147" y="92" fill="#172d31">Start</text>
+          </svg>
+          <p class="fine" id="fork-result" role="status"></p>
+        </section>
+      </figure>
+      <section class="task" aria-label="Compare readings">
+        <div id="entry">
+          <p id="hint">Pick every arrow that belongs to this label. Check all the panels.</p>
+          <div id="options" role="group" aria-labelledby="target" aria-describedby="hint">
+            <button data-dir="left" aria-pressed="false"><span data-i="arrow-left"></span>Left</button>
+            <button data-dir="straight" aria-pressed="false"><span data-i="arrow-up"></span>Up</button>
+            <button data-dir="right" aria-pressed="false"><span data-i="arrow-right"></span>Right</button>
+            <button data-dir="back" aria-pressed="false"><span data-i="arrow-down"></span>Down</button>
+            <button data-dir="none" aria-pressed="false">No clear arrow for this label</button>
+          </div>
+          <button class="accent" id="check" disabled>Check my reading <span data-i="arrow-right"></span></button>
+          <p class="fine">If you can’t read the label or it’s missing, choose “No clear arrow”.</p>
+        </div>
+        <div id="answer" hidden>
+          <h2 tabindex="-1" id="verdict"></h2>
+          <div id="pair"></div>
+          <p id="why"></p>
+          <details id="replay">
+            <summary><span data-i="route"></span>Compare walks at the fictional hall</summary>
+            <p class="fine">This junction is fictional. Left reaches the hall. Right loops back. Up takes stairs. Down has no sign. Both walks must work on every indicated path.</p>
+            <div id="compare"></div>
+            <p id="consequence"></p>
+          </details>
+          <button class="dark" id="next"><span id="next-copy">Next sign</span><span data-i="arrow-right"></span></button>
+        </div>
+        <aside aria-label="Optional image reader">
+          <p class="fine" id="offline">Reading by eye. <a href="https://github.com/clagradi/arrow-witness#photo-reader" target="_blank" rel="noopener noreferrer">Compare with Nebius locally<span data-i="arrow-up-right"></span></a></p>
+          <div hidden id="service">
+            <p class="meta">Second reading / Nebius</p>
+            <p class="fine" id="explain-call">Check your answer first. Each optional request sends one full photo and its label to Nemotron 3.5 Super VL through Nebius Token Factory. It may incur a charge.</p>
+            <button id="ask" aria-describedby="explain-call" class="outline" hidden>Read once with Nebius</button>
+            <div id="model" role="status" aria-live="polite"></div>
+          </div>
+        </aside>
+      </section>
+    </div>
+  </section>
+  <section id="finish" hidden>
+    <p class="meta">Real signs / Review</p>
+    <h1 id="total" tabindex="-1"></h1>
+    <p id="breakdown"></p>
+    <div id="summary"></div>
+    <div class="ending">
+      <a class="to-map" href="./#studio-1">Take a reading into a sign walk <span data-i="arrow-right"></span></a>
+      <button id="again" class="outline"><span data-i="rotate-ccw"></span> Start over</button>
+    </div>
+  </section>
+</main>
+<footer class="wrap"><p>Visible arrows only. The exercise makes no routing or accessibility claims about these places.</p>
+  <a href="https://github.com/clagradi/arrow-witness/blob/main/docs/photos.md" target="_blank" rel="noopener noreferrer">Sources &amp; method <span data-i="arrow-up-right"></span></a>
+</footer>
+</body>
+</html>
