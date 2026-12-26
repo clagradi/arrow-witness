@@ -235,11 +235,7 @@ body:has(dialog.solo[open])>header,body:has(dialog.solo[open])>main,body:has(dia
 .magnify [aria-pressed=true],#unclear[aria-pressed=true]{color:white;background:var(--ink)}
 #panel .magnify .fine{margin:0;color:var(--muted)}
 #blind-photo{margin:0 0 12px 10px}
-.review-reference{border-left:3px solid var(--green);padding:1px 0 1px 14px;margin-bottom:16px}
 #panel .review-venue{margin-bottom:12px;overflow-wrap:anywhere}
-#panel .review-reference h3{margin:7px 0}
-#panel .review-reference p{margin:0 0 6px}
-.review-reference a{font-size:.87rem}
 #panel .outcome-delta{padding:0 0 0 1.2em;margin:0 0 1em}
 #panel .outcome-delta li{margin-top:3px}
 #panel .opinion{margin:18px 0;padding:16px 0 0;border-top:1px solid var(--border);overflow-wrap:anywhere}
@@ -276,3 +272,84 @@ body:has(dialog.solo[open])>header,body:has(dialog.solo[open])>main,body:has(dia
 #risk-choices summary{font-size:.9rem;min-height:32px;text-decoration:underline;text-underline-offset:3px;padding-top:5px}
 #risk-choices ul{padding-left:1.4em;font-size:.91rem}
 @media(max-width:500px){#risk{padding:15px}#risk-title{display:block;margin-top:3px}}
+
+/* Only the built-in lesson can compare its real photo with fictional floor plans. */
+dialog.hall{width:min(94vw,922px)}
+#hall-view{display:grid;grid-template-columns:minmax(210px,34%) minmax(0,1fr);gap:clamp(20px,3vw,34px);align-items:start}
+.trail-card{border:1px solid var(--border);border-radius:8px;overflow:hidden;background:var(--soft);min-width:0}
+.trail-photo{position:relative;overflow:hidden;aspect-ratio:3/3.95;background:#dfe4dc}
+.trail-photo img{width:181%;max-width:none;position:absolute;top:-25%;left:-40%}
+.trail-source{padding:16px}
+#panel .trail-source .meta,#panel .hall-desk .meta{margin:0 0 7px}
+#panel .trail-source h3{margin:0 0 14px;font-size:1.26rem}
+.trail-line{display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin-top:8px;font-size:.92rem}
+.trail-line strong{font:500 .9rem Plex,monospace;white-space:nowrap;background:var(--ink);color:var(--paper);padding:3px 7px;border-radius:4px}
+#trail-sources{margin-top:15px;border-top:1px solid var(--border);font-size:.875rem;line-height:1.46}
+#trail-sources summary{padding:14px 0 4px;cursor:pointer;font-weight:680}
+#panel #trail-sources p{margin:9px 0 0}
+#trail-sources a{color:var(--green)}
+.hall-desk{min-width:0}
+#panel .hall-desk #hall-question{font-size:clamp(1.45rem,3vw,2rem);line-height:1.07;letter-spacing:-.043em;margin:0 0 9px}
+#panel .hall-desk p{margin:0 0 10px;font-size:.94rem;line-height:1.42}
+.hall-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;background:#e8ebe4;border-radius:8px;margin:12px 0 8px}
+.hall-modes button{min-width:0;white-space:normal;line-height:1.12;padding:5px 3px}
+.hall-modes button[aria-pressed=true]{background:var(--accent);box-shadow:0 1px 3px #223a3b30}
+.hall-modes button[aria-pressed=false]:hover{background:var(--paper)}
+.hall-diagram{background:var(--ink);color:var(--paper);border-radius:8px;overflow:hidden}
+.hall-plan{display:block;width:100%;max-width:442px;margin:0 auto}
+.hall-score{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 16px 12px;border-top:1px solid #ffffff36}
+.hall-score strong{font-size:1.26rem;letter-spacing:-.035em;white-space:nowrap}
+.hall-score span{font-size:.91rem;text-align:right}
+#panel #hall-proof p{margin:12px 0 6px}
+.hall-outcomes{display:flex;gap:6px 15px;flex-wrap:wrap;font-weight:660;font-size:.91rem}
+.hall-readings{padding:0;margin:11px 0 0;list-style:none;border-top:1px solid var(--border)}
+#panel .hall-readings li{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin:8px 0;font-size:.91rem}
+.hall-readings strong{white-space:nowrap}
+#hall-choice{padding-top:16px;margin-top:15px;border-top:2px solid var(--ink)}
+#panel #hall-choice .note{padding:11px 13px}
+#panel #hall-choice .note p{font-size:.88rem;margin-bottom:4px}
+#panel #hall-choice .note p:last-child{margin:0}
+#panel #hall-choice .outcome-delta{margin:6px 0;display:flex;gap:4px 15px;flex-wrap:wrap;list-style:none;padding:0}
+#panel #hall-choice .outcome-delta li{margin:0;font-size:.85rem}
+#panel #hall-choice .fine{font-size:.83rem}
+#hall-choice .row-buttons{margin-bottom:0}
+#panel #hall-choice .row-buttons>*{white-space:normal;width:auto;max-width:100%;flex:1 1 auto;padding-block:8px}
+@media(min-width:761px) and (min-height:820px){
+  .trail-card:not(:has([open])){position:sticky;top:104px}
+}
+@media(max-width:760px){
+  #hall-view{display:block}
+  #hall-view .trail-card{display:grid;grid-template-columns:28% minmax(0,1fr);align-items:center;margin-bottom:20px}
+  .trail-source{padding:12px}
+  .trail-photo{align-self:start;width:100%}
+  #panel .trail-source h3{font-size:1.1rem;margin-bottom:8px}
+  #panel .trail-source .meta{font-size:.68rem}
+  .trail-line{margin-top:4px;font-size:.85rem;flex-wrap:wrap}
+  #trail-sources{margin-top:8px}
+  #trail-sources summary{padding:10px 0 4px}
+}
+@media(max-width:480px){
+  dialog.hall #panel{padding:14px}
+  .hall .dhead{padding:10px 14px}
+  .hall .dhead h2{font-size:1.1rem}
+  #hall-view .trail-card{grid-template-columns:31% minmax(0,1fr)}
+  .trail-source{padding:10px}
+  .trail-line strong{font-size:.81rem;padding:1px 4px}
+  #panel .trail-source .meta{letter-spacing:.03em}
+  #trail-sources{font-size:.82rem}
+  .hall-score{padding:9px 11px}
+  .hall-score strong{font-size:1.12rem}
+  .hall-score span{font-size:.79rem}
+  .hall-modes button{font-size:.87rem}
+  #hall-choice .row-buttons{flex-direction:column;align-items:stretch}
+  .hall-desk :is(button,summary){scroll-margin-top:82px}
+}
+
+#hall-changes{font-size:.9rem}
+#hall-changes summary{font-weight:680;cursor:pointer;padding:9px 0;color:var(--green)}
+#panel #hall-changes p{font-size:.88rem;margin:4px 0 8px}
+#hall-change-list div{border-left:3px solid var(--ink);padding-left:12px;margin:12px 0}
+#hall-change-list div+div{border-color:var(--green)}
+#panel #compare-all-halls{white-space:normal;max-width:100%;margin:2px 0 7px;padding-block:8px}
+#panel .hall-desk .review-venue{font-size:.78rem}
+#hall-view .hall-modes button,#hall-view summary{scroll-margin-block-start:90px}

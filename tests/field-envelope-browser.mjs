@@ -62,6 +62,7 @@ try{
         const report=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
         assert.deepEqual(report.violations.map(v=>[v.id,v.nodes.map(n=>n.target)]),[]);
       }
+      assert.equal(await panel.locator('#hall-view').count(),0,'no answer before locking');
       await lock.click();
       assert.match(await panel.locator('.training-finding').innerText(),/Both boards/);
       assert.match(await panel.locator('.review-venue').innerText(),/Training hall/i);
@@ -73,6 +74,35 @@ try{
       assert.match(await panel.innerText(),/2\/2 current walks pass → 0\/2/);
       assert.equal(await panel.locator('.outcome-delta li').count(),2);
       await page.screenshot({path:out+'/'+name+'-locked.png'});
+      await panel.locator('.trail-photo img').evaluate(image=>image.decode());
+      assert.equal(await panel.locator('#trail-sources a').count(),3);
+      assert.equal(await panel.locator('#hall-proof .hall-readings li').count(),1);
+      const original=await panel.locator('#hall-choice').innerText();
+      for(const [layout,passed,stepFree] of [['loop',0,'Loop'],['level',2,'Arrives'],['stairs',1,'Stairs']]){
+        const toggle=panel.locator('[data-hall='+layout+']');
+        if(layout!=='loop'){await toggle.focus();await toggle.press('Enter')}
+        assert.equal(await toggle.getAttribute('aria-pressed'),'true');
+        assert.equal(await panel.locator('[data-hall][aria-pressed=true]').count(),1);
+        assert.equal(await panel.locator('.hall-score strong').innerText(),passed+'/2 pass');
+        assert.match(await panel.locator('.hall-outcomes').innerText(),new RegExp('Step-free · '+stepFree));
+        assert.equal(await panel.locator('#hall-choice').innerText(),original,'hypothesis cannot change a decision');
+        const widths=layout==='level'?[320,390,760,768,1280]:[1280];
+        for(const width of widths){
+          await page.setViewportSize({width,height:width<400?720:960});
+          await page.locator('#dialog').evaluate(el=>el.scrollTop=0);
+          assert.ok(await page.locator('#dialog').evaluate(el=>el.scrollWidth<=el.clientWidth+1),'width '+width);
+          await page.screenshot({path:out+'/'+name+'-hall-'+layout+'-'+width+'.png'});
+        }
+      }
+      await panel.locator('#hall-changes summary').click();
+      assert.match(await panel.locator('#hall-change-list').innerText(),/You · 0\/6 results changed/);
+      assert.doesNotMatch(await panel.locator('#hall-change-list').innerText(),/Nebius/);
+      await panel.locator('#trail-sources summary').click();
+      assert.match(await panel.locator('#trail-sources').innerText(),/no proof of an error/);
+      await page.screenshot({path:out+'/'+name+'-hall-sources.png'});
+      await panel.locator('#trail-sources summary').click();
+      // Saving from the stairs preview still records the original loop.
+
       await page.locator('#save-independent').click();
       assert.match(await page.locator('#audit-title').innerText(),/0 of 2/);
       const first=await download(page);
@@ -87,6 +117,7 @@ try{
       await other.locator('[data-dir=left]').click();await other.locator('#lock-reading').click();
       assert.match(await other.locator('#panel').innerText(),/0\/2 current walks pass → 2\/2/);
       assert.equal(await other.locator('main').evaluate(el=>getComputedStyle(el).visibility),'hidden');
+      assert.equal(await other.locator('#hall-view').count(),0,'trim the exercise even for an identical imported image');
       assert.equal(await other.locator('.training-finding').count(),0,'a re-imported packet has no trusted photo key');
       await other.locator('#retain-independent').click();
       assert.match(await other.locator('#audit-title').innerText(),/0 of 2/);

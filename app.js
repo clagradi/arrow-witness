@@ -2,7 +2,8 @@ import {audit,solve} from './src/graph.js';
 import {directions,words,reasons,scenarios,pier,unpack,fileLimit,asText,candidateLabel} from './src/field.js';
 import {makeReport,readReport,MAX_HISTORY,sourceNames,sourceCode} from './src/handoff.js';
 import {makePhotoPackage,readPhotoPackage,sanitizePhoto,storedPhoto,PACKAGE_LIMIT,MAX_PHOTOS} from './src/photo-package.js';
-import {exampleHandoff,credit,sample,photoFinding} from './src/field-envelope.js';
+import {exampleHandoff,photoFinding} from './src/field-envelope.js';
+import {hallView,mountHallView} from './src/hall-view.js';
 import {atlas} from './src/atlas.js';
 import {fieldPlans,CARDS} from './src/tabletop.js';
 import {mountDesigner} from './src/designer.js';
@@ -539,7 +540,7 @@ function opinionResult(result,survey,image,locked,after,exercise){
     '<p class="fine">'+esc(result.evidence)+'</p><p class="fine">'+esc(result.model)+' · Draft only. Choose which human reading to keep.</p>';
 }
 
-function offerOpinion(survey,image,locked,after,exercise){
+function offerOpinion(survey,image,locked,after,exercise,compareDraft){
   const ask=$('compare-nebius'),output=$('opinion-result');
   const decisions=[$('retain-independent'),$('save-independent')];
   let draft=null;
@@ -556,6 +557,7 @@ function offerOpinion(survey,image,locked,after,exercise){
       output.innerHTML=opinionResult(answer,survey,image,locked,after,exercise);
       // Persist only the arrows. Image text and free-form evidence stay here.
       draft=[...answer.arrows];
+      compareDraft?.(draft);
       ask.hidden=true;
       $('opinion-terms').hidden=true;
     }catch(error){
@@ -608,24 +610,35 @@ function openIndependentPackage(restored,exercise=false){
       const repair=solve(restored.survey.plan,next,{budget:8000});
       const minimum=result=>result.optimal?result.minimumChanges+' sign change'+(result.minimumChanges===1?'':'s'):result.complete?'No sign-only solution':'Search incomplete';
       const older=image.eventIndex<Math.max(...restored.photos.filter(p=>p.node===image.node).map(p=>p.eventIndex));
-      const challenge=exercise?
-        '<div class="review-reference"><div class="meta">Training photo · NPS · public domain</div>'+
-        '<h3>One destination on two boards</h3><p>'+esc(sample.note)+'</p>'+
-        '<p class="training-finding"><strong>Your reading</strong> · '+esc(photoFinding(locked))+'</p>'+
-        '<p class="fine">The first reading and hall are staged. The trail is not under review.</p>'+
-        '<a href="'+credit.source+'" rel="noopener noreferrer" target="_blank">See the original photograph</a></div>':'';
       const changed=before.routes.map((route,i)=>({route,now:after.routes[i]}))
         .filter(({route,now})=>route.ok!==now.ok)
         .map(({route,now})=>'<li>'+esc(route.label)+' · '+esc(reasons[route.reason])+' → <strong>'+esc(reasons[now.reason])+'</strong></li>').join('');
       const details=changed?'<ul class="outcome-delta">'+changed+'</ul>':'';
+      const decision = '<p>Saved: '+esc(candidateLabel(previous))+'. Your locked reading: <strong>'+
+        esc(candidateLabel(locked))+'</strong>.</p><div class="note"><p>'+before.summary.passed+'/'+
+        before.summary.starts+' current walks pass → '+after.summary.passed+'/'+after.summary.starts+
+        ' with your reading.</p>'+details+'<p>Minimum correction: '+esc(minimum(restored.solution))+
+        ' → '+esc(minimum(repair))+'.</p></div>';
+      const ask=opinionControl(restored.survey.target);
+      const actions='<div class="row-buttons"><button id="retain-independent" class="outline">Keep earlier reading</button>'+
+        '<button id="save-independent" class="accent">Record locked reading & open walks</button></div>';
+      // Only a bundled, checksum-verified photo gets the optional classroom comparison.
+      const content=exercise?hallView(locked,decision,ask+actions):
+        '<div class="meta review-venue">'+esc(restored.survey.title)+'</div><p>Photo '+(index+1)+
+        ' · sign '+esc(image.node)+' · review '+image.eventIndex+'. Acquisition reading: '+
+        esc(candidateLabel(image.reading))+'. Checksum '+esc(image.digest.slice(0,12))+
+        '. Separate reading '+(image.links.length+1)+' · reader identity is not verified.</p>'+
+        (older?'<p class="note warn">Earlier photo version. It is not the latest image for this sign and is not a new site observation.</p>':'')+
+        decision+ask+'<p class="fine">Only this sign varies. The included image checksum and reading/version link were checked locally; neither proves authenticity or a physical route. Import remains unverified.</p>'+actions;
       let opinion;
-      // Stay over a blank backdrop. The plan behind this import belongs to
-      // the previous session until a human confirms the new reading.
-      openPanel('Reading locked · compare consequences','<div class="meta review-venue">'+esc(restored.survey.title)+'</div>'+challenge+'<p>Photo '+(index+1)+' · sign '+esc(image.node)+' · review '+image.eventIndex+'. Acquisition reading: '+esc(candidateLabel(image.reading))+'. Checksum '+esc(image.digest.slice(0,12))+'. Separate reading '+(image.links.length+1)+' · reader identity is not verified.</p>'+(older?'<p class="note warn">Earlier photo version. It is not the latest image for this sign and is not a new site observation.</p>':'')+'<p>Saved: '+esc(candidateLabel(previous))+'. Your locked reading: <strong>'+esc(candidateLabel(locked))+'</strong>.</p><div class="note"><p>'+before.summary.passed+'/'+before.summary.starts+' current walks pass → '+after.summary.passed+'/'+after.summary.starts+' with your reading.</p>'+details+'<p>Minimum correction: '+esc(minimum(restored.solution))+' → '+esc(minimum(repair))+'.</p></div>'+opinionControl(restored.survey.target)+'<p class="fine">Only this sign varies. The included image checksum and reading/version link were checked locally; neither proves authenticity or a physical route. Import remains unverified.</p><div class="row-buttons"><button id="retain-independent" class="outline">Keep earlier reading</button><button id="save-independent" class="accent">Record locked reading & open walks</button></div>',()=>{
-        opinion?.cancel();$('dialog').classList.remove('solo');
+      // Keep the previous venue hidden until a human confirms this reading.
+      openPanel(exercise?'Reading locked · Longmire':'Reading locked · compare consequences',content,()=>{
+        opinion?.cancel();$('dialog').classList.remove('solo','hall');
       });
       $('dialog').classList.add('solo');
-      if(connected)opinion=offerOpinion(restored.survey,image,locked,after,exercise);
+      $('dialog').classList.toggle('hall',exercise);
+      const compareDraft=exercise?mountHallView($('hall-view'),locked,image.data):null;
+      if(connected)opinion=offerOpinion(restored.survey,image,locked,after,exercise,compareDraft);
       const finish=keep=>replace('Open photo review',()=>{
         const saved=keep?previous:locked;
         if(restored.events.length>=MAX_HISTORY){openPanel('Review limit reached','<p>Use a smaller report before adding another review.</p>');return}

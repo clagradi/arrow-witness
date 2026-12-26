@@ -93,6 +93,16 @@ for(const type of [chromium,webkit]){
       assert.match(await page.locator('#opinion-result').innerText(),/2\/2/);
       assert.match(await page.locator('#opinion-result .training-finding').innerText(),/Missed the upper board/);
       assert.match(await page.locator('.review-reference .training-finding').innerText(),/Both boards/);
+      const scores = page.locator('#hall-proof .hall-readings strong');
+      assert.deepEqual(await scores.allTextContents(),['0/2 pass','2/2 pass']);
+      await page.locator('[data-hall=level]').click();
+      assert.deepEqual(await scores.allTextContents(),['2/2 pass','2/2 pass']);
+      await page.locator('[data-hall=stairs]').click();
+      assert.deepEqual(await scores.allTextContents(),['1/2 pass','2/2 pass']);
+      await page.locator('#compare-all-halls').click();
+      assert.match(await page.locator('#hall-change-list').innerText(),/Nebius · 3\/6 results changed/);
+      assert.match(await page.locator('#hall-change-list').innerText(),/False passes: Loop · standard, Loop · step-free, Stairs · step-free/);
+      assert.equal(calls.length,before+1,'changing a passage does not ask the model again');
       assert.ok(await page.locator('#dialog').evaluate(el=>el.scrollWidth<=el.clientWidth+1),'result fits '+width);
       assert.match(await page.locator('#panel').innerText(),/0\/2/);
       assert.ok(await page.locator('#compare-nebius').count()===0||await page.locator('#compare-nebius').isDisabled(),'successful comparison cannot send twice');
@@ -132,6 +142,7 @@ for(const type of [chromium,webkit]){
     mode='none';const abstention=await fresh(1440);await lock(abstention);const beforeNone=calls.length;
     await abstention.locator('#compare-nebius').click();await abstention.locator('#save-independent:enabled').waitFor();
     assert.match(await abstention.locator('#opinion-result').innerText(),/unreadable|no clear arrow|no arrows/i);
+    assert.match(await abstention.locator('.hall-readings li').last().innerText(),/Nebius · Unreadable/);
     await abstention.locator('#save-independent').click();await abstention.locator('#dialog').waitFor({state:'hidden'});
     await abstention.locator('#receipt').click();checkHistory(await download(abstention,'#export-json'),[]);
     assert.equal(calls.length,beforeNone+1);await abstention.context().close();

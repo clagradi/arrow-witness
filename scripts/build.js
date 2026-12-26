@@ -1,7 +1,7 @@
 import {cp,mkdir,readFile,writeFile,readdir,stat} from 'node:fs/promises';
 const files=[
   'index.html','styles.css','designer.css','app.js','LICENSE','src/designer.js',
-  'src/graph.js','src/field.js','src/field-envelope.js','src/second-look.js','src/handoff.js','src/photo-package.js','src/atlas.js','src/board.js','src/recheck.js','src/tabletop.js',
+  'src/graph.js','src/field.js','src/field-envelope.js','src/hall-comparison.js','src/hall-view.js','src/second-look.js','src/handoff.js','src/photo-package.js','src/atlas.js','src/board.js','src/recheck.js','src/tabletop.js',
   'photos.html','photos.css','src/photo-reader.js','src/photos.js','src/ocr.js','src/probe.js',
   'public/signs/wonderland.jpg','public/signs/neuschwanstein.jpg',
   'public/signs/cedar-grove.jpg','public/signs/mg-cyclists.jpg',
