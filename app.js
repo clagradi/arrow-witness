@@ -427,32 +427,74 @@ function planPanel(){
 }
 
 function photoViewer(description){
-  return '<div id="photo-review"><div id="pan-photo" role="region" aria-label="Photograph of the sign">'+
+  return '<div id="photo-review"><div class="photo-layout"><div id="pan-photo" role="region" aria-label="Photograph of the sign" aria-describedby="pan-tip">'+
     '<img id="panel-photo" alt="'+description+'"></div>'+
+    '<div id="photo-navigation" hidden><button id="photo-overview" aria-label="Full photograph. Click an area to inspect it."><img id="overview-image" alt=""><span id="photo-window" aria-hidden="true"></span></button><span class="fine">Full photo · tap an area to move the enlarged view.</span></div></div>'+
     '<div class="magnify"><div role="group" aria-label="Photo zoom">'+
     '<button data-scale-button="fit" aria-pressed="true">Fit</button>'+
     '<button data-scale-button="full" aria-pressed="false">100%</button>'+
     '<button data-scale-button="twice" aria-pressed="false">200%</button></div>'+
-    '<span class="fine" id="pan-tip">Zoom to check the lettering.</span></div></div>';
+    '<span class="fine" id="pan-tip">Check the whole photo, then zoom to read each part.</span></div></div>';
 }
 function enableZoom(){
-  const view=$('pan-photo'), img=$('panel-photo');
+  const view=$('pan-photo'), img=$('panel-photo'),overview=$('photo-overview');
+  function showWindow(){
+    if(!view.isConnected||view.dataset.scale==='fit'||!img.clientWidth||!img.clientHeight)return;
+    Object.assign($('photo-window').style,{
+      left:(view.scrollLeft/img.clientWidth*100)+'%',top:(view.scrollTop/img.clientHeight*100)+'%',
+      width:(Math.min(1,view.clientWidth/img.clientWidth)*100)+'%',height:(Math.min(1,view.clientHeight/img.clientHeight)*100)+'%'
+    });
+  }
   function setZoom(scale){
+    const focus={x:img.clientWidth?(view.scrollLeft+view.clientWidth/2)/img.clientWidth:.5,
+      y:img.clientHeight?(view.scrollTop+view.clientHeight/2)/img.clientHeight:.5};
     const fit=scale==='fit';
     view.dataset.scale=scale;
-    // Centre on the image and let the browser handle touch, trackpad and keyboard panning.
+    $('photo-review').classList.toggle('enlarged',!fit);
+    $('photo-navigation').hidden=fit;
+    // Keep the inspected area when changing scale; the full-photo navigator exposes what is outside the viewport.
     if(fit){img.removeAttribute('width');view.removeAttribute('tabindex')}
     else{img.width=img.naturalWidth*(scale==='twice'?2:1);view.tabIndex=0}
-    view.scrollLeft=(view.scrollWidth-view.clientWidth)/2;
-    view.scrollTop=(view.scrollHeight-view.clientHeight)/2;
+    view.scrollLeft=focus.x*img.clientWidth-view.clientWidth/2;
+    view.scrollTop=focus.y*img.clientHeight-view.clientHeight/2;
     for(const b of document.querySelectorAll('#photo-review [data-scale-button]'))
       b.setAttribute('aria-pressed',String(b.dataset.scaleButton===scale));
-    ui('pan-tip',fit?'Zoom to check the lettering.':'Scroll the photo to move.');
+    ui('pan-tip',fit?'Check the whole photo, then zoom to read each part.':'Part of the photo · scroll to inspect every area.');
+    showWindow();
   }
+  function loadOverview(){
+    if(!view.isConnected||!img.naturalWidth||!img.naturalHeight)return;
+    $('overview-image').src=img.src;
+    overview.style.width=Math.min(110,190*img.naturalWidth/img.naturalHeight)+'px';
+    setZoom('fit');
+  }
+  img.addEventListener('load',loadOverview);
+  if(img.complete&&img.naturalWidth)loadOverview();
+  view.addEventListener('scroll',showWindow);
+  overview.onclick=e=>{
+    const box=overview.getBoundingClientRect();
+    const x=e.detail?(e.clientX-box.left)/box.width:.5,y=e.detail?(e.clientY-box.top)/box.height:.5;
+    view.scrollLeft=x*img.clientWidth-view.clientWidth/2;
+    view.scrollTop=y*img.clientHeight-view.clientHeight/2;
+    showWindow();
+  };
+  const observer=new ResizeObserver(showWindow);
+  observer.observe(view);
+  const cleanup=closePanel;
+  closePanel=()=>{
+    observer.disconnect();
+    img.removeEventListener('load',loadOverview);
+    view.removeEventListener('scroll',showWindow);
+    cleanup?.();
+  };
   for(const b of document.querySelectorAll('.magnify button')){
     b.onclick=()=>{if(img.naturalWidth)setZoom(b.dataset.scaleButton)};
   }
-  return ()=>setZoom('fit');
+  return ()=>{
+    $('overview-image').removeAttribute('src');
+    setZoom('fit');
+    if(img.complete&&img.naturalWidth)loadOverview();
+  };
 }
 async function startSecondLook(){
   const controller=new AbortController();
@@ -477,12 +519,12 @@ function openIndependentPackage(restored,exercise=false){
   let index=restored.photos.length-1,chosen=[],decided=false;
   function show(){
     const image=restored.photos[index];
-    openPanel('Read the photo independently','<p>Which arrows belong to <strong>'+esc(restored.survey.target)+'</strong>? The plan and earlier readings stay hidden until you lock your answer.</p><div'+(restored.photos.length===1?' hidden':'')+'><label for="blind-photo">Photograph</label><select id="blind-photo">'+restored.photos.map((_,i)=>'<option value="'+i+'">Photo '+(i+1)+'</option>').join('')+'</select></div>'+photoViewer('Sign to read independently')+'<fieldset><legend>Visible arrows</legend><div id="directions">'+directions.map(d=>'<button data-dir="'+d+'" aria-pressed="false">'+dirIcon(d)+words[d]+'</button>').join('')+'</div><button id="unclear" class="outline" aria-pressed="false">No clear arrow</button></fieldset><button id="lock-reading" class="accent" disabled>Lock my reading</button>');
+    openPanel('Read the photo independently','<p>Which arrows belong to <strong>'+esc(restored.survey.target)+'</strong>? The plan and earlier readings stay hidden until you lock your answer.</p><div'+(restored.photos.length===1?' hidden':'')+'><label for="blind-photo">Photograph</label><select id="blind-photo">'+restored.photos.map((_,i)=>'<option value="'+i+'">Photo '+(i+1)+'</option>').join('')+'</select></div>'+photoViewer('Sign to read independently')+'<fieldset aria-describedby="direction-help"><legend>Visible arrows</legend><p class="fine" id="direction-help">Select every plausible arrow for the destination. You can choose more than one. Tap a selected arrow to remove it.</p><div id="directions">'+directions.map(d=>'<button data-dir="'+d+'" aria-pressed="false">'+dirIcon(d)+words[d]+'</button>').join('')+'</div><button id="unclear" class="outline" aria-pressed="false">No clear arrow</button><p class="fine" id="selection-count" role="status">No arrows selected.</p></fieldset><button id="lock-reading" class="accent" disabled>Lock my reading</button>');
     $('dialog').classList.add('solo');closePanel=()=>{$('dialog').classList.remove('solo')};
     $('blind-photo').value=String(index);$('panel-photo').src=image.data;enableZoom();
     $('blind-photo').onchange=e=>{index=Number(e.target.value);chosen=[];decided=false;show()};
-    $('directions').onclick=e=>{const d=e.target.closest('button')?.dataset.dir;if(!d)return;chosen=chosen.includes(d)?chosen.filter(x=>x!==d):[...chosen,d];decided=chosen.length>0;for(const b of $('directions').children)b.setAttribute('aria-pressed',String(chosen.includes(b.dataset.dir)));$('unclear').setAttribute('aria-pressed','false');$('lock-reading').disabled=!decided};
-    $('unclear').onclick=()=>{chosen=[];decided=true;for(const b of $('directions').children)b.setAttribute('aria-pressed','false');$('unclear').setAttribute('aria-pressed','true');$('lock-reading').disabled=false};
+    $('directions').onclick=e=>{const d=e.target.closest('button')?.dataset.dir;if(!d)return;chosen=chosen.includes(d)?chosen.filter(x=>x!==d):[...chosen,d];decided=chosen.length>0;for(const b of $('directions').children)b.setAttribute('aria-pressed',String(chosen.includes(b.dataset.dir)));$('unclear').setAttribute('aria-pressed','false');$('lock-reading').disabled=!decided;ui('selection-count',chosen.length?chosen.length+' arrow'+(chosen.length===1?'':'s')+' selected.':'No arrows selected.')};
+    $('unclear').onclick=()=>{chosen=[];decided=true;for(const b of $('directions').children)b.setAttribute('aria-pressed','false');$('unclear').setAttribute('aria-pressed','true');$('lock-reading').disabled=false;ui('selection-count','No clear arrow selected.')};
     $('lock-reading').onclick=()=>{
       if(!decided)return;
       const locked=[...chosen],previous=[...restored.survey.readings[image.node]],next=structuredClone(restored.survey.readings);next[image.node]=locked;
@@ -586,9 +628,9 @@ function inspect(blind=false){
     '<p id="choice-help" class="fine"></p><div id="draft-actions">'+
     '<button class="outline" id="retain">Keep selection</button>'+
     '<button class="outline" id="adopt">Use draft</button></div></div>'+
-    '<fieldset><legend>Visible arrows for '+esc(survey.target)+'</legend><div id="directions">'+
+    '<fieldset aria-describedby="direction-help"><legend>Visible arrows for '+esc(survey.target)+'</legend><p class="fine" id="direction-help">Select every plausible arrow for the destination. You can choose more than one. Tap a selected arrow to remove it.</p><div id="directions">'+
     directions.map(d=>'<button data-dir="'+d+'">'+dirIcon(d)+words[d]+'</button>').join('')+
-    '</div><p class="fine">Select all plausible arrows. Clear every selection for unreadable evidence.</p></fieldset>'+
+    '</div><p class="fine">Leave all arrows unselected if the sign is unreadable.</p></fieldset>'+
     '<button id="record" class="accent"></button>',()=>{activeURL++;cancelReading?.abort();cancelReading=null;$('dialog').classList.remove('solo')});
   $('dialog').classList.toggle('solo',independent);
   const resetZoom=enableZoom();
