@@ -12,6 +12,12 @@ A temporary venue can have perfectly legible signs and still send visitors in ci
 
 To try this around a table, [download the kit](https://github.com/clagradi/arrow-witness/releases/download/v0.2.0/Arrow-Witness-Tabletop.zip). It has a board, five cards you can photograph, three plans and a facilitator sheet. [Instructions and expected outcomes](docs/field-kit.md).
 
+## Can two readers disagree and still get the same answer?
+
+Open **Two arrows, one sign**. Ask someone else to read D without hints. For a deliberate mistake, pick only Left. Compare, then add Right before recording. [Compare each walk](docs/recheck.md#compare-saved-readings) shows how the incomplete reading would have passed all four walks. With both arrows recorded, every start can reach a loop. The app preserves the blind answer separately.
+
+A model reading also stays separate. If the draft disagrees, the operator can keep the current selection, use the draft or mark the visible arrows manually. A failed request leaves the selection alone. Arrival counts appear after recording, so a better score cannot tip off the blind reader.
+
 ## One destination, two directions
 
 [Look for Longmire](https://clagradi.github.io/arrow-witness/photos.html) on an actual trail sign. Record the arrows before revealing the reference. Then try the same reading at a fictional junction where a missed arrow can hide a loop. The photograph shows what is printed. The junction illustrates what can go wrong during an audit.

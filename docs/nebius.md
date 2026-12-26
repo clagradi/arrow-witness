@@ -33,6 +33,21 @@ binds to `127.0.0.1`. Do not put a credential in a browser field, URL, source fi
 exported report, or command intended for a shared log. The server does not read
 `.env` files automatically. Offline assets work without a key.
 
+## Review a photo in the survey
+
+Select **Inspect reading** and check the visible arrows. If you ask for a
+second reading, the selection stays in place. The server sees the image and
+target only. The draft can agree, disagree or return no direction. To prevent
+a silent overwrite, a disagreement disables recording until you choose
+**Keep selection**, **Use draft**, or edit the arrows. The separate **Record**
+button commits the decision. Closing the dialog discards the attempt.
+
+The [walk comparison](recheck.md#compare-saved-readings) records how a
+different decision would have changed the outcome. It is local and makes no
+further requests. Its saved report excludes photos and model-generated prose.
+For the separate real-photo exercise, answers stay locked and the reader
+always appears alongside the human answer and reference.
+
 ## Local API
 
 `GET /api/status` returns:

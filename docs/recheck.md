@@ -53,6 +53,18 @@ A list of multiple arrows can mean visual uncertainty about one arrow, or it can
 
 All counts describe the supplied oriented approaches, distances and stair markings only. They are not a measured visitor outcome, an accessibility certification, or proof that a field observation will be correct. Inspect the sign and relevant paths before changing the recorded evidence or any physical sign.
 
+## Compare saved readings
+
+Two readers can disagree about a direction yet agree that the route fails. The converse is more costly. An arrow missed on one board can make every start appear to pass. On a field visit, check the sign again before accepting the more convenient result.
+
+Use **Two arrows, one sign** at Pier 09. Have a second reader choose Left at D and compare. Then add Right and record. The four saved walks can all loop. All four would arrive if the observer had dropped Right. In [Studio card 1](https://clagradi.github.io/arrow-witness/#studio-1) choose Back and record it. The printed arrow set differs from the earlier estimate, but both sets yield zero successful walks. **Compare each walk** records this distinction even when no arrival changes.
+
+The comparison appears after saving a blind observation or a model review when the arrow sets differ. It replays every start with all other signs held fixed at the time of the decision. **Saved** identifies the decision. Other readings are alternatives for comparison. Equal sets share one row, irrespective of arrow order. An empty recorded set means unresolved. An untouched input before an upload is not a reading.
+
+The field log keeps each decision. In **Export report**, see `events[].impact` for the different sets, their sources, the complete list of starts whose success changes, and a trace for each start. For a failure, the trace is one witness. For a success, it is the longest successful walk. Changing another sign later leaves these historical comparisons untouched. The report excludes photo data, transcripts and model prose.
+
+In the test suite the model sometimes suggests an arrow that would let more people arrive. The recorded choice stays with the reviewer. To repeat these interaction checks with test doubles and no provider account, run `npm run test:browser`.
+
 ## Verification
 
 ```sh

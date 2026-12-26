@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { audit } from '../src/graph.js';
 import { pier } from '../src/field.js';
-import { rechecks } from '../src/recheck.js';
+import { rechecks, readingImpact } from '../src/recheck.js';
 
 const edge = (to, stairs = false) => ({ to, meters: 10, stairs });
 const node = (id, edges = {}) => ({ id, label: id, edges });
@@ -196,4 +196,50 @@ test('all 256 pairs of direction sets agree with independently enumerated single
     expected.sort((x, y) => y.swing - x.swing || y.gain - x.gain || (x.node < y.node ? -1 : 1));
     assert.deepEqual(rechecks(plan, readings), expected, `a=${a.join(',')} b=${b.join(',')}`);
   }
+});
+
+test('a provider-only shortcut changes the step-free outcome even if the reviewer rejects it', () => {
+  const plan = freeze(oneSign());
+  const readings = freeze({a:['straight']});
+  const reviewed = freeze({node:'a', from:['straight'], withoutHints:['straight'],
+    draft:{arrows:['left'], evidence:'omit this text'}, to:['straight']});
+  const impact = readingImpact(plan, readings, reviewed);
+  assert.deepEqual(impact.affected, ['step-free']);
+  assert.deepEqual(impact.variants.map(v => [v.sources,v.passed]), [
+    [['earlier','blind','saved'], 1], [['model'], 2],
+  ]);
+  assert.equal(impact.variants[0].walks[1].reason, 'blocked-stairs');
+  assert.equal(impact.variants[1].walks[1].reason, 'goal');
+  assert.ok(!JSON.stringify(impact).includes('omit this text'));
+});
+
+test('missing a direction can hide in an unchanged result', () => {
+  const incident = {node:'a', from:['left','right'], withoutHints:['right','left'], draft:{arrows:['right']}, to:['left','right']};
+  const impact = readingImpact(oneSign(), {}, incident);
+  assert.deepEqual(impact.affected, []);
+  assert.equal(impact.variants.length, 2);
+  assert.deepEqual(impact.variants.map(v => v.passed), [0,0]);
+  assert.deepEqual(impact.variants[0].walks[1].path, ['a','a']);
+  assert.deepEqual(impact.variants[1].walks[0].arrows, ['right']);
+  assert.equal(readingImpact(oneSign(), {}, {...incident, draft:null}), null);
+});
+
+test('selection at send time, abstention and final decision remain distinct', () => {
+  const incident = {node:'a', from:['right'], beforeRequest:['left'], draft:{arrows:[]}, to:['straight']};
+  const impact = readingImpact(oneSign(), {}, incident);
+  assert.deepEqual(impact.affected, ['walk','step-free']);
+  assert.deepEqual(impact.variants.map(v=>v.passed), [0,2,0,1]);
+  assert.equal(impact.variants[2].walks[0].reason, 'unresolved');
+  assert.throws(()=>readingImpact(oneSign(), {}, {...incident, draft:{arrows:['up']}}));
+  assert.throws(()=>readingImpact(oneSign(), {}, {...incident, node:'g'}));
+});
+
+test('changing one reading keeps side entrances and all other ambiguity fixed', () => {
+  const {plan, readings}=freeze(pier(0));
+  const impact = readingImpact(plan, readings, {node:'D',from:readings.D,to:['left']});
+  assert.deepEqual(impact.affected, ['West-walk','West-step-free']);
+  const before=JSON.stringify(impact);
+  const later=readingImpact(plan, {...readings, F:[]}, {node:'D',from:['left'],to:['right']});
+  assert.deepEqual(later.variants.map(v=>v.passed),[2,0]);
+  assert.equal(JSON.stringify(impact),before);
 });

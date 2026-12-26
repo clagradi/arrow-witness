@@ -175,3 +175,38 @@ dialog.solo::backdrop{background:#142d30}
 @media(max-width:950px){.top-tools{gap:4px}.photo-link{padding:0 8px}}
 @media(max-width:600px){.photo-link{min-width:36px;padding:0 4px}.photo-link .i{width:21px;height:21px}.photo-link span{display:none}}
 @media(max-width:360px){.top-tools{gap:2px}.top-tools button{padding:0 6px}.brand{font-size:1.04rem;gap:5px}}
+
+/* Photo review compares observations, never a preferred route. */
+#draft-review{padding:14px 15px;border:1px solid var(--border);border-radius:8px}
+#draft-review .meta{display:block;font-size:.7rem;letter-spacing:.055em;margin-bottom:4px}
+#read-result,#draft-review,#impact{overflow-wrap:anywhere}
+.evidence-pair,#draft-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.evidence-pair strong{font-size:1.04rem;line-height:1.15}
+#draft-actions button{min-width:0;padding:7px;line-height:1.22;font-size:.92rem}
+#impact{background:var(--paper);border:1px solid var(--border);border-radius:10px;margin-bottom:20px;padding:20px 24px 12px}
+#impact h3{margin:5px 0}
+#impact p{font-size:.92rem;line-height:1.5;color:var(--muted)}
+.impact-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(224px,100%),1fr));gap:10px;margin:15px 0 4px}
+.impact-reading{background:var(--soft);border-radius:6px;padding:12px 14px}
+.impact-reading .meta{font-size:.7rem;letter-spacing:.068em}
+.current-reading{background:var(--ink);color:var(--paper)}
+.current-reading .meta{color:var(--accent)}
+.impact-facts,.impact-walk>div{display:flex;align-items:center;gap:7px 12px;flex-wrap:wrap}
+.impact-facts{justify-content:space-between;margin-top:6px}
+.impact-facts b{font-size:.91rem;white-space:nowrap;font-weight:600}
+.impact-facts .sign{min-height:26px;font-size:1.01rem;background:none;padding:0;justify-content:flex-start;line-height:1.2}
+.impact-facts .i{height:20px;width:20px}
+#impact summary{cursor:pointer;min-height:44px;padding:12px 0;font-weight:670;font-size:.92rem}
+.impact-walk{border-top:1px solid var(--border);padding:11px 0}
+.impact-walk h4{margin:0 0 6px}
+.impact-walk>div{padding-block:3px;font-size:.88rem}
+.impact-walk>div>span:first-child{width:min(185px,100%)}
+.impact-walk .mono{letter-spacing:0;font-size:.82rem}
+@media(max-width:600px){
+ #impact{padding:15px 14px 6px}
+ .impact-reading{padding:10px}
+ .impact-options{gap:6px}
+ .impact-walk>div{display:grid;grid-template-columns:1fr auto;padding-bottom:8px}
+ .impact-walk .mono{grid-column:1/-1}
+ #draft-review{padding:12px}
+}

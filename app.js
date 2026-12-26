@@ -3,7 +3,7 @@ import {directions,words,reasons,scenarios,pier,unpack,fileLimit,asText,candidat
 import {atlas} from './src/atlas.js';
 import {fieldPlans,CARDS} from './src/tabletop.js';
 import {mountDesigner} from './src/designer.js';
-import {rechecks} from './src/recheck.js';
+import {rechecks,readingImpact} from './src/recheck.js';
 import {compress,specimen} from './src/board.js';
 
 const $=id=>document.getElementById(id);
@@ -195,8 +195,40 @@ function paintSign(){
   ui('repair-head',heading);ui('explain',copy);
   $('action').innerHTML=esc(button)+icon('arrow-right');$('action').onclick=action;
 }
+// This comparison is unavailable inside the blind reader. The saved observation
+// stays authoritative even when another version would pass more of the walks.
+function paintImpact(){
+  const impact=events.at(-1)?.impact;
+  const panel=$('impact');
+  panel.hidden=preview||!impact;
+  if(panel.hidden){panel.replaceChildren();return;}
+  const labels={earlier:'Before',blind:'Blind read',selection:'At request',model:'Nebius draft',saved:'Saved'};
+  const {node,variants,affected}=impact;
+  const names=v=>v.sources.map(s=>labels[s]).join(' · ');
+  const title=affected.length===0?'Different arrows, same arrivals':
+    affected.length===1?'One walk depends on this reading':affected.length+' walks depend on this reading';
+  const keepOpen=panel.querySelector('details')?.open && panel.dataset.revision===String(events.length);
+  panel.dataset.revision=String(events.length);
+  const rows=variants.map(v=>
+    '<div class="impact-reading'+(v.sources.includes('saved')?' current-reading':'')+'">'+
+    '<div class="meta">'+names(v)+'</div><div class="impact-facts">'+sign(v.arrows)+
+    '<b>'+v.passed+'/'+v.walks.length+' arrive</b></div></div>').join('');
+  const details=survey.plan.starts.map((start,i)=>'<section class="impact-walk"><h4>'+esc(start.label)+'</h4>'+
+    variants.map(v=>{
+      const walk=v.walks[i];
+      const stops=waypoints(walk).map(id=>id===null?'Stairs':esc(id));
+      return '<div><span>'+esc(candidateLabel(v.arrows))+'</span>'+pill(walk)+
+        '<span class="mono">'+stops.join(' → ')+'</span></div>';
+    }).join('')+'</section>').join('');
+  panel.innerHTML='<div class="meta">Last review · '+esc(name(node))+'</div>'+
+    '<h3 id="impact-title">'+title+'</h3>'+
+    '<p>Only this sign varies. Verify what the photo shows, even when another reading would clear more walks.</p>'+
+    '<div class="impact-options">'+rows+'</div>'+
+    '<details'+(keepOpen?' open':'')+'><summary>Compare each walk</summary>'+details+'</details>';
+}
 function paintTable(){
   const sum=activeReport().summary;
+  paintImpact();
   $('priority').hidden=preview||!priorities.length;
   $('priority').innerHTML=$('priority').hidden?'':'<div class="meta">Before replacing signs</div><h3 id="priority-title">Where a closer look matters</h3>'+
     '<p>Each row tests a single clearer reading and keeps every other sign as observed. If a sign really shows two arrows, keep them both.</p>'+
@@ -336,7 +368,12 @@ function inspect(blind=false){
   const id=selected,note=getNote(id),change=changeAt(id);
   let photo=note.photo,kind=note.kind,chosen=[...survey.readings[id]],reader=note.reader;
   let blurb=note.comment,reading=false,draft=null,photoError=false;
-  let revealed=false,firstReading=null;
+  let revealed=false,firstReading=null,atRequest=null,needsChoice=false;
+  const differs=(left,right)=>left.length!==right.length||left.some(a=>!right.includes(a));
+  function resetDraft(){
+    reader=draft=atRequest=null;
+    needsChoice=false;
+  }
   if(independent){chosen=[];reader=null;blurb=studio!==null?'Read only the Studio row. Up means Ahead and down means Back. Compare to see the earlier observation before saving.':'Pass the screen to a second reader. Record every visible arrow for the destination. The earlier reading and plan are hidden.'}
   const token=++activeURL;
   const stillOpen=()=>activeURL===token&&$('dialog').open&&$('directions');
@@ -350,6 +387,12 @@ function inspect(blind=false){
     (connected?'<p class="fine">Read one image and destination with Nemotron 3.5 Super VL. The map stays here. Each request uses your provider account and may cost money. Avoid faces and personal data.</p><button id="model" class="dark">'+icon('scan-line')+' Send to Nebius</button>':
     '<p class="fine">No image leaves this tab. The <a target="_blank" rel="noopener" href="'+link+'#photo-reader">local server edition</a> can ask Nemotron on Nebius for a second reading.</p>')+
     '</div><div role="status" id="read-result"></div>'+
+    '<div id="draft-review" hidden><div class="evidence-pair">'+
+    '<div><span class="meta">At request</span><strong id="sent-arrows"></strong></div>'+
+    '<div><span class="meta">Nebius draft</span><strong id="model-arrows"></strong></div></div>'+
+    '<p id="choice-help" class="fine"></p><div id="draft-actions">'+
+    '<button class="outline" id="retain">Keep selection</button>'+
+    '<button class="outline" id="adopt">Use draft</button></div></div>'+
     '<fieldset><legend>Visible arrows for '+esc(survey.target)+'</legend><div id="directions">'+
     directions.map(d=>'<button data-dir="'+d+'">'+dirIcon(d)+words[d]+'</button>').join('')+
     '</div><p class="fine">Select all plausible arrows. Clear every selection for unreadable evidence.</p></fieldset>'+
@@ -363,22 +406,41 @@ function inspect(blind=false){
     $('reader-tools').hidden=independent&&!revealed;
     $('load-photo').hidden=independent&&revealed;
     for(const b of $('directions').children){b.setAttribute('aria-pressed',String(chosen.includes(b.dataset.dir)));b.disabled=reading}
-    if($('model'))$('model').disabled=reading||!photo||photoError;
+    if($('model'))$('model').disabled=reading||!photo||photoError||needsChoice;
     if($('load-test'))$('load-test').disabled=reading;
     $('load-photo').disabled=reading;
-    $('record').disabled=reading||photoError;
-    ui('record',independent&&!revealed?'Compare my reading':'Record '+candidateLabel(chosen).toLowerCase()+' & recheck');
+    $('draft-review').hidden=!draft||reading||photoError;
+    if(draft){
+      ui('sent-arrows',atRequest.length?candidateLabel(atRequest):'None selected');
+      ui('model-arrows',candidateLabel(draft.arrows));
+      $('draft-actions').hidden=!needsChoice;
+      ui('choice-help', needsChoice?'Check the image. Choose a reading or adjust the arrows below. If both appear, mark both.':
+        'Selected for review · '+candidateLabel(chosen)+'. Check against the image before recording.');
+    }
+    $('record').disabled=reading||photoError||needsChoice;
+    ui('record',independent&&!revealed?'Compare my reading':needsChoice?'Choose arrows first':'Record '+candidateLabel(chosen).toLowerCase()+' & recheck');
     ui('read-result',blurb);
     $('read-result').className=blurb?'note warn':'';
   }
+  function setChoice(arrows){
+    chosen=directions.filter(d=>arrows.includes(d));
+    needsChoice=false;
+    if(reader)reader={...reader,reviewed:true,corrected:differs(reader.arrows,chosen)};
+    refresh();
+  }
+  function chooseDraft(useDraft){
+    if(!needsChoice||reading||photoError||!draft)return;
+    setChoice(useDraft?draft.arrows:atRequest);
+    $('record').focus();
+  }
+  $('retain').onclick=()=>chooseDraft(false);
+  $('adopt').onclick=()=>chooseDraft(true);
   $('directions').onclick=e=>{
     const d=e.target.closest('button')?.dataset.dir;if(!d||reading)return;
-    chosen=chosen.includes(d)?chosen.filter(x=>x!==d):directions.filter(x=>chosen.includes(x)||x===d);
-    if(reader)reader={...reader,reviewed:true,corrected:reader.arrows.slice().sort().join()!==chosen.slice().sort().join()};
-    refresh();
+    setChoice(chosen.includes(d)?chosen.filter(x=>x!==d):[...chosen,d]);
   };
   if($('load-test'))$('load-test').onclick=()=>{
-    photoError=false;photo=specimen(id,[change.arrow],survey.target,true);kind='Corrected sample';chosen=[];reader=draft=null;
+    photoError=false;photo=specimen(id,[change.arrow],survey.target,true);kind='Corrected sample';chosen=[];resetDraft();
     blurb='This is an illustrated retake. Select the new arrow yourself or let the configured model read it.';refresh();
   };
   $('load-photo').onclick=()=>$('photo-input').click();
@@ -387,15 +449,16 @@ function inspect(blind=false){
     e.target.value='';reading=true;refresh();
     try{
       const data=await compress(f);if(!stillOpen())return;
-      photoError=false;photo=data;kind='New photo';reader=draft=null;chosen=[];
+      photoError=false;photo=data;kind='New photo';resetDraft();chosen=[];
       blurb='Previous reading cleared. Check the new image before recording.';
     }catch{photoError=true;blurb='Image not loaded. The previous reading is unchanged. Choose another JPEG, PNG or WebP under 12 MB or close this panel.'}
     finally{reading=false;refresh()}
   };
   if(connected)$('model').onclick=async()=>{
-    if(reading||!photo||photoError||(independent&&!revealed))return;
+    if(reading||needsChoice||!photo||photoError||(independent&&!revealed))return;
     reading=true;blurb='Reading this sign in isolation…';
-    chosen=[];reader=draft=null;refresh();
+    const requestSelection=[...chosen];
+    refresh();
     cancelReading=new AbortController();
     try{
       const res=await fetch('./api/read',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:photo,target:survey.target}),signal:cancelReading.signal});
@@ -403,14 +466,16 @@ function inspect(blind=false){
       if(!stillOpen())return;
       if(!res.ok)throw Error(result.error?.message||'No draft returned. Read this sign manually.');
       if(!Array.isArray(result.arrows)||result.arrows.some(d=>!directions.includes(d)))throw Error('Unusable reading. Check the arrows manually.');
-      chosen=[...result.arrows];draft=result;
-      reader={model:result.model,provider:result.provider,arrows:[...chosen],reviewed:false,corrected:false};
-      blurb='Draft · '+candidateLabel(chosen)+'. '+result.evidence+(result.text?' Visible text: '+result.text:'')+' Check before recording.';
-    }catch(error){blurb=error.message;if(independent)chosen=[...firstReading]}
+      draft=result;atRequest=requestSelection;
+      needsChoice=differs(atRequest,result.arrows);
+      reader={model:result.model,provider:result.provider,arrows:[...result.arrows],reviewed:false,corrected:false};
+      blurb=(needsChoice?'Your selection is unchanged. Review the draft below. ':'The draft matches your selection. ')+result.evidence+
+        (result.text?' Visible text: '+result.text:'');
+    }catch(error){blurb=error.message+(draft?' Previous draft retained.':' Selection unchanged.')}
     finally{if(stillOpen()){reading=false;cancelReading=null;refresh()}}
   };
   $('record').onclick=()=>{
-    if(reading||photoError)return;
+    if(reading||photoError||needsChoice)return;
     const before=[...survey.readings[id]];
     if(independent&&!revealed){
       firstReading=[...chosen];
@@ -420,9 +485,12 @@ function inspect(blind=false){
       $('read-result').scrollIntoView({block:'center'});
       return;
     }
-    if(reader)reader={...reader,reviewed:true};
-    const by=(independent?'Second reading · ':'')+(reader?'Nebius + review':'Manual');
-    events.push({node:id,from:before,to:[...chosen],by:by+' · '+kind,...(independent?{withoutHints:firstReading}:{}),...(reader?{draft:reader}:{})});
+    if(reader)reader={...reader,reviewed:true,corrected:differs(reader.arrows,chosen)};
+    const by=(independent?'Second reading · ':'')+(draft?'Nebius + review':'Manual');
+    const event={node:id,from:before,to:[...chosen],by:by+' · '+kind,...(independent?{withoutHints:firstReading}:{}),
+      ...(draft?{draft:reader,beforeRequest:atRequest}:{})};
+    if(independent||draft)event.impact=readingImpact(survey.plan,survey.readings,event);
+    events.push(event);
     survey.readings[id]=chosen;
     notes.set(id,{photo,kind,reader,comment:draft?'Last model draft: '+candidateLabel(reader.arrows)+'. '+draft.evidence:''});
     $('dialog').close();review();
