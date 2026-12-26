@@ -55,6 +55,8 @@ function refreshCount() {
   $('count').textContent = n === 0 ? 'Choose one answer under each photo.' :
     n === 1 ? 'One more reading. Choose Unsure if the carving is unclear.' : 'Both recorded. You can still change either answer.';
   $('lock').disabled = n < 2 || partner.waiting();
+  $('pass-device').disabled = n < 2 || !partner.canPass();
+  $('pass-device').hidden = partner.hasPartner();
 }
 
 function photoCard(photo,index) {
@@ -208,7 +210,7 @@ $('third').addEventListener('toggle',() => {
 $('sample').onclick = () => saveJSON('acadia-observations.json',referenceSheet(true));
 const partner = setupPartner({
   el, arrow, words, saveJSON, answers, isLocked: () => locked,
-  inspect: (index,editor) => cards[index].inspect(editor), refreshCount,
+  inspect: (index,editor) => cards[index].inspect(editor), refreshCount, resetReadings,
 });
 partner.openLink();
 
@@ -238,13 +240,12 @@ $('lock').onclick = () => {
 $('save').onclick = () => {
   if (locked) saveJSON('acadia-comparison.json',pairReport(answers,drafts));
 };
-$('restart').onclick = () => {
+function resetReadings() {
   pending?.abort();
   pending = null;
   locked = false;
   answers.fill(null);
   drafts.fill(null);
-  partner.reset();
   $('third').open = false;
   $('reveal').hidden = true;
   $('choice-bar').hidden = false;
@@ -254,6 +255,10 @@ $('restart').onclick = () => {
   refreshCount();
   window.scrollTo(0,0);
   $('pair').querySelector('.choice').focus({preventScroll:true});
+}
+$('restart').onclick = () => {
+  partner.reset();
+  resetReadings();
 };
 refreshCount();
 
@@ -314,6 +319,7 @@ async function requestPhoto(index) {
 }
 for (const index of [0,1]) $('ask-'+index).onclick = () => requestPhoto(index);
 async function checkEndpoint() {
+  if (document.documentElement.hasAttribute('data-field-copy')) return;
   if (!['127.0.0.1','localhost'].includes(location.hostname) || location.pathname !== '/pin.html') return;
   try {
     const res = await fetch('./api/status',{redirect:'error',signal:AbortSignal.timeout(2000)});
