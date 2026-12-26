@@ -6,13 +6,14 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { performance } from 'node:perf_hooks';
 import { chromium } from 'playwright';
 import { CASES, CORPUS_VERSION, scoreCase, summarize } from '../benchmark/corpus.js';
+import { PHOTO_CASES, PHOTOS } from '../src/photos.js';
 import { createNebiusReader, validateReadInput, MODEL, PROVIDER } from '../src/nebius.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const sha256 = value => createHash('sha256').update(value).digest('hex');
 const sleep = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds));
 class UsageError extends Error {}
-const HELP = `Arrow Witness synthetic sign-reading benchmark
+const HELP = `Arrow Witness sign-reading benchmarks
 
 node scripts/benchmark.mjs [--sheet] [--out=PATH]
   Render and validate all 12 original fixtures locally. No provider requests.
@@ -25,16 +26,22 @@ node scripts/benchmark.mjs --live --max-requests=12 [--only=ID,ID] [--sheet]
   A request limit does not guarantee a monetary ceiling. Configure the provider
   account's budget before live use. Error or timed-out requests may be billable.
 
+node scripts/benchmark.mjs --field [--out=PATH]
+  Validate the four field JPEGs and checksums locally. No provider requests.
+  Uses a separate public-development field corpus; never combines synthetic scores.
+  Add --live and an explicit --max-requests bound to measure model readings.
+
 Options
+  --field           Use real photographs; incompatible with --sheet.
   --only=ID,ID       Select corpus IDs in the listed order, without duplicates.
-  --out=PATH         Artifact directory. Default test-results/benchmark.
+  --out=PATH         Artifact directory. Default test-results/benchmark or test-results/field-benchmark.
   --sheet           Also save a labelled contact-sheet.png for human review.
   --executable=PATH  Chromium executable, e.g. your existing Chrome binary.
   --help            Print this usage without rendering or contacting a provider.
 `;
 
 export function parseOptions(args) {
-  const options = { live: false, sheet: false, out: join(ROOT, 'test-results/benchmark'), ids: CASES.map(row => row.id) };
+  const options = { live: false, field: false, sheet: false, out: join(ROOT, 'test-results/benchmark') };
   const seen = new Set();
   for (const arg of args) {
     const [flag, ...parts] = arg.split('=');
@@ -42,19 +49,24 @@ export function parseOptions(args) {
     if (seen.has(flag)) throw new UsageError(`Duplicate option ${flag}.`);
     seen.add(flag);
     if (flag === '--live' && !parts.length) options.live = true;
+    else if (flag === '--field' && !parts.length) options.field = true;
     else if (flag === '--sheet' && !parts.length) options.sheet = true;
     else if (flag === '--help' && !parts.length) options.help = true;
     else if (flag === '--out' && value) options.out = resolve(value);
     else if (flag === '--executable' && value) options.executable = value;
     else if (flag === '--only' && value) {
       options.ids = value.split(',');
-      if (new Set(options.ids).size !== options.ids.length || options.ids.some(id => !CASES.some(row => row.id === id))) {
-        throw new UsageError('--only must list unique known corpus IDs.');
-      }
     } else if (flag === '--max-requests' && /^[1-9][0-9]*$/u.test(value) && Number(value) <= 24) options.maxRequests = Number(value);
     else throw new UsageError(`Unknown or invalid option ${flag}. Use --help.`);
   }
+  const corpus = options.field ? PHOTO_CASES : CASES;
+  options.ids ??= corpus.map(row => row.id);
+  if (new Set(options.ids).size !== options.ids.length || options.ids.some(id => !corpus.some(row => row.id === id))) {
+    throw new UsageError('--only must list unique known corpus IDs.');
+  }
+  if (options.field && !seen.has('--out')) options.out = join(ROOT, 'test-results/field-benchmark');
   if (options.help) return options;
+  if (options.field && options.sheet) throw new UsageError('--field cannot be combined with --sheet.');
   if (options.live && !options.maxRequests) throw new UsageError('Live use requires an explicit --max-requests=1..24.');
   if (!options.live && options.maxRequests) throw new UsageError('--max-requests applies only together with --live.');
   if (options.live && options.ids.length > options.maxRequests) {
@@ -159,28 +171,67 @@ async function render(fixtures, options) {
   }
 }
 
+export async function loadFieldImages(fixtures, { root = ROOT } = {}) {
+  const loaded = new Map();
+  const images = [];
+  for (const fixture of fixtures) {
+    const photo = PHOTOS[fixture.photo];
+    if (!photo || !/^public\/signs\/[a-z0-9-]+\.jpg$/u.test(photo.file)) {
+      throw new UsageError('Field photo must reference a local public/signs JPEG.');
+    }
+    let original = loaded.get(fixture.photo);
+    if (!original) {
+      const bytes = await readFile(join(root, photo.file));
+      const digest = sha256(bytes);
+      if (digest !== photo.sha256) throw new UsageError(`Field photo checksum mismatch: ${fixture.photo}.`);
+      original = { bytes, sha256: digest, data: `data:image/jpeg;base64,${bytes.toString('base64')}` };
+      loaded.set(fixture.photo, original);
+    }
+    // Validate the unaltered Commons JPEG bytes and the destination.
+    validateReadInput({ image: original.data, target: fixture.target });
+    images.push({ id: fixture.id, ...original });
+  }
+  return { images, renderer: null };
+}
+
+export function summarizeField(results) {
+  const aggregate = summarize(results.map(row => row.score ? {
+    ...row, score: { ...row.score, routes: row.artificialRouteProbe },
+  } : row));
+  const { routeProbes, unjustifiedArrivals, missedArrivals, ...readingMetrics } = aggregate;
+  return {
+    readingMetrics,
+    artificialRouteProbe: {
+      note: 'Artificial graph only; not a route, accessibility or navigation validation at photographed locations.',
+      routeProbes, unjustifiedArrivals, missedArrivals,
+    },
+  };
+}
+
 export async function main(args = process.argv.slice(2)) {
   const options = parseOptions(args);
   if (options.help) { console.log(HELP); return; }
-  const fixtures = options.ids.map(id => CASES.find(row => row.id === id));
+  const corpus = options.field ? PHOTO_CASES : CASES;
+  const fixtures = options.ids.map(id => corpus.find(row => row.id === id));
   // Check credential readiness before launching Chromium. Never print the key.
   const reader = options.live ? createNebiusReader() : null;
   if (options.live && !reader.ready) throw new UsageError('NEBIUS_API_KEY is missing or unusable. No provider request was made.');
   if (options.live) console.log(`LIVE: at most ${fixtures.length} billable attempts, one at a time; no retries; at most 512 completion tokens each. Input/image tokens and failed attempts may also be billed.`);
-  const { images, renderer } = await render(fixtures, options);
+  const { images, renderer } = options.field ? await loadFieldImages(fixtures) : await render(fixtures, options);
+  await mkdir(options.out, { recursive: true });
   const manifest = {
-    corpusVersion: CORPUS_VERSION, synthetic: true, split: 'public-development',
-    note: 'Generated illustrations from src/board.js; no real-camera validation or unseen test split.',
+    corpusVersion: options.field ? 'field-1' : CORPUS_VERSION, synthetic: !options.field, split: 'public-development',
+    note: options.field ? 'Original real-world photographs; public development cases, not an unseen or independent model test. Multiple targets share images.' : 'Generated illustrations from src/board.js; no real-camera validation or unseen test split.',
     renderer,
     fixtures: fixtures.map(fixture => {
       const image = images.find(row => row.id === fixture.id);
-      return { ...fixture, file: `${fixture.id}.jpg`, imageSha256: image.sha256, bytes: image.bytes.length };
+      return { ...fixture, ...(options.field ? { provenance: PHOTOS[fixture.photo] } : {}), file: options.field ? PHOTOS[fixture.photo].file : `${fixture.id}.jpg`, imageSha256: image.sha256, bytes: image.bytes.length };
     }),
   };
   await writeFile(join(options.out, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
   const results = [];
   const report = {
-    mode: options.live ? 'live' : 'dry-run', corpusVersion: CORPUS_VERSION, synthetic: true,
+    mode: options.live ? 'live' : 'dry-run', corpusVersion: options.field ? 'field-1' : CORPUS_VERSION, synthetic: !options.field,
     model: MODEL, provider: PROVIDER, createdAt: new Date().toISOString(),
     manifestSha256: sha256(JSON.stringify(manifest)),
     attemptedRequests: 0, maximumRequests: options.live ? options.maxRequests : 0,
@@ -189,12 +240,16 @@ export async function main(args = process.argv.slice(2)) {
   };
   const persist = async () => {
     // Dry runs leave metrics null. Renderer success is never advertised as model accuracy.
-    report.metrics = options.live ? summarize(results) : null;
+    if (options.field) {
+      const summary = options.live ? summarizeField(results) : null;
+      report.metrics = summary?.readingMetrics ?? null;
+      report.artificialRouteProbe = summary?.artificialRouteProbe ?? null;
+    } else report.metrics = options.live ? summarize(results) : null;
     await writeFile(join(options.out, options.live ? 'live-results.json' : 'dry-run.json'), JSON.stringify(report, null, 2) + '\n');
   };
   if (!options.live) {
     await persist();
-    console.log(`DRY RUN: ${images.length} JPEGs rendered and validated; 0 provider requests; model accuracy unmeasured.`);
+    console.log(`DRY RUN: ${images.length} JPEG readings ${options.field ? 'checksum-verified and validated from original photographs' : 'rendered and validated'}; 0 provider requests; model accuracy unmeasured.`);
     console.log(`Artifacts: ${options.out}`);
     return report;
   }
@@ -207,7 +262,10 @@ export async function main(args = process.argv.slice(2)) {
     try {
       // Deliberately pass only the destination label and isolated image.
       const reading = await reader.read({ target: fixture.target, image: image.data });
-      results.push({ id: fixture.id, imageSha256: image.sha256, elapsedMs: Math.round(performance.now() - started), score: scoreCase(fixture, reading.arrows) });
+      const score = scoreCase(fixture, reading.arrows);
+      const row = { id: fixture.id, imageSha256: image.sha256, elapsedMs: Math.round(performance.now() - started), score };
+      if (options.field) { row.artificialRouteProbe = score.routes; delete score.routes; }
+      results.push(row);
       console.log(`${fixture.id}: ${results.at(-1).score.outcome}`);
     } catch (error) {
       // Restrict logs to adapter-controlled codes. Never serialize arbitrary exception bodies.

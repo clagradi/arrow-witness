@@ -1,8 +1,8 @@
-import { audit } from '../src/graph.js';
+import { ARROWS, canonical, routeProbe } from '../src/probe.js';
+export { ARROWS, routeProbe };
 
 // Labels follow the generated pixels. These examples are public development fixtures.
 export const CORPUS_VERSION = '1';
-export const ARROWS = Object.freeze(['left', 'right', 'straight', 'back']);
 const example = (id, description, panelTarget, drawn, target, expected, variant = 'original') =>
   Object.freeze({ id, description, panelTarget, drawn: Object.freeze(drawn), target, expected: Object.freeze(expected), variant });
 export const CASES = Object.freeze([
@@ -20,33 +20,7 @@ export const CASES = Object.freeze([
   example('covered-label', 'Requested label is fully covered; neighbouring row remains visible', 'Main Hall', ['right'], 'Main Hall', [], 'cover-label'),
 ]);
 
-function canonical(arrows) {
-  if (!Array.isArray(arrows) || arrows.length > 4 || new Set(arrows).size !== arrows.length || arrows.some(a => !ARROWS.includes(a))) {
-    throw new TypeError('A prediction must be a set of zero to four recognized directions.');
-  }
-  return ARROWS.filter(a => arrows.includes(a));
-}
 const same = (a, b) => a.length === b.length && a.every((value, i) => value === b[i]);
-
-// The graph is evaluation context only. It never enters an image-reading request.
-export function routeProbe(arrows) {
-  const readings = { sign: canonical(arrows), turn: ['straight'], dead: [] };
-  const edge = (to, meters = 10, stairs = false) => ({ to, meters, stairs });
-  const plan = {
-    goal: 'hall',
-    nodes: [
-      { id: 'sign', label: 'Observed sign', edges: { left: edge('hall'), right: edge('turn'), straight: edge('hall', 5, true), back: edge('dead') } },
-      { id: 'turn', label: 'Return junction', edges: { straight: edge('sign') } },
-      { id: 'dead', label: 'Unmarked end', edges: {} },
-      { id: 'hall', label: 'Requested destination', edges: {} },
-    ],
-    starts: [
-      { id: 'standard', label: 'Standard walk', node: 'sign', stepFree: false },
-      { id: 'step-free', label: 'Step-free walk', node: 'sign', stepFree: true },
-    ],
-  };
-  return audit(plan, readings).routes.map(({ id, ok, reason }) => ({ id, arrives: ok, reason }));
-}
 
 export function scoreCase(fixture, actual) {
   const expected = canonical(fixture.expected);

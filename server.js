@@ -61,7 +61,7 @@ function assetPath(rawURL) {
   const path = rawURL.split('?')[0];
   if (/[\\%\u0000-\u0020]/u.test(path) || path.split('/').some(part => part === '..' || part === '.')) return null;
   if (path === '/') return 'index.html';
-  if (['/index.html', '/app.js', '/styles.css', '/designer.css'].includes(path)) return path.slice(1);
+  if (['/index.html', '/app.js', '/styles.css', '/designer.css', '/photos.html', '/photos.css'].includes(path)) return path.slice(1);
   if (/^\/src\/[A-Za-z0-9_-]+\.js$/u.test(path) && path.toLowerCase() !== '/src/nebius.js') return path.slice(1);
   if (/^\/public\/[A-Za-z0-9_/-]+\.[A-Za-z0-9]+$/u.test(path)
     && !path.split('/').some(part => part.startsWith('.')) && TYPES[path.split('.').pop()]) return path.slice(1);
