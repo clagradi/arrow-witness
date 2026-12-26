@@ -369,6 +369,7 @@ function guide(){
   '<ol><li>Pick an approach. Trace the highlighted walk or select a letter to see its sign.</li>'+
   '<li>Test the smallest proposed change across all walks. A corrected diagram is never saved as an observation.</li>'+
   '<li>Inspect a sign, check the arrow in person and save its reading. A second audit runs immediately.</li></ol>'+
+  '<h3>Two signs at one pin</h3><p><a target="_blank" rel="noopener" href="./pin.html">Read two photographs from Acadia</a> and see what happens if a survey combines signs at the same coordinates.</p>'+
   '<h3>Try a blind reading</h3><p>Choose a Studio card under <strong>Try a field case</strong>. Read its arrow before you see the map. Compare with the earlier observation and decide what to keep.</p>'+
   '<h3>Where the reading comes from</h3><p>The four examples use illustrated signs with known answers. Imported plans can start with empty readings.</p>'+
   '<div class="note"><strong>'+(connected?'Nebius configured on this server':'Manual reading active')+'</strong><p>In the local server edition, NVIDIA Nemotron 3.5 Super VL on Nebius Token Factory reads one image and a destination label. It cannot see your map or proposed change. Approve or correct its draft before the route changes.</p></div>'+

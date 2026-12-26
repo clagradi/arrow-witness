@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f4ef">
+  <title>One pin. Two signs. · Arrow Witness</title>
+  <meta name="description" content="Read two wooden signs in Acadia. Test what a survey would get wrong if it treated one coordinate as one approach.">
+  <link rel="icon" href="./public/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./pin.css">
+  <script type="module" src="./src/pin-view.js"></script>
+</head>
+<body>
+<a class="skip" href="#work">Skip to the photographs</a>
+<header><nav class="wrap" aria-label="Workspace">
+  <a class="brand" href="./"><img width="34" height="34" alt="" src="./public/mark.svg">Arrow Witness</a>
+  <div class="navlinks"><a href="./photos.html">Real signs</a><a href="./">Sign walk <span aria-hidden="true">↗</span></a></div>
+</nav></header>
+<main id="work" class="wrap">
+  <noscript>Enable JavaScript to compare photographs locally.</noscript>
+  <div class="intro">
+    <div><p class="meta">Sand Beach · Acadia National Park</p>
+      <h1>One pin. Two signs.</h1>
+      <p class="lede">Which way does each sign point for <strong>Ocean Path</strong>? Look for a carved arrow. You can leave a reading open.</p>
+    </div>
+    <aside class="pin-stamp" aria-label="Shared location">
+      <svg viewBox="0 0 42 46" width="38" height="42" aria-hidden="true"><path d="M37 18c0 11-16 25-16 25S5 29 5 18a16 16 0 1 1 32 0Z" fill="#ffdc4c" stroke="currentColor" stroke-width="2.6"/><circle cx="21" cy="18" r="5.1" fill="currentColor"/></svg>
+      <div><p class="meta">Same catalog coordinates</p><p class="numbers">44.3593788146973<br><span>−68.2397308349609</span></p></div>
+    </aside>
+  </div>
+  <section aria-label="Read the two posts">
+    <div class="pair" id="pair"></div>
+    <div class="action" id="choice-bar">
+      <p id="count" role="status">Choose one answer under each photo.</p>
+      <button class="primary" id="lock" disabled>Compare readings <span aria-hidden="true">→</span></button>
+    </div>
+    <p id="image-error" role="alert"></p>
+  </section>
+  <section id="reveal" hidden aria-labelledby="outcome">
+    <div class="result-head">
+      <div><p class="meta">Your readings</p><h2 id="outcome" tabindex="-1"></h2></div>
+      <button class="outline" id="restart">Start over</button>
+    </div>
+    <p id="compare-copy"></p>
+    <article class="experiment">
+      <div class="lab-title">
+        <p class="meta">Import simulation · editor readings</p>
+        <h2>What would a visitor see?</h2>
+        <p>The catalog lists both photos at the same place. Try assigning a single record to both approaches.</p>
+      </div>
+      <div id="policies" role="group" aria-label="How to import the two signs">
+        <button data-policy="union" aria-pressed="true">Combine arrows</button>
+        <button data-policy="first" aria-pressed="false">Copy A to B</button>
+        <button data-policy="separate" aria-pressed="false">Keep separate</button>
+      </div>
+      <div class="layout" aria-live="polite" aria-atomic="true">
+        <div id="assignment"></div>
+        <div class="effect"><p class="meta">Import effect</p><p id="effect"></p><p id="explain"></p></div>
+      </div>
+      <p class="caution">These are directions on sign faces. The photos alone cannot establish a walk between them. The merge is hypothetical.</p>
+    </article>
+    <details id="third">
+      <summary>What if a third sign is too worn to read?</summary>
+      <div class="third-grid">
+        <div id="third-photo"></div>
+        <div><p class="meta">C · Foot of the stairs</p>
+          <h3>Leave the arrow open.</h3>
+          <p>Same coordinates again. We can make out the name. The grain and a split in the timber obscure the shape below it.</p>
+          <p id="hold-copy"></p>
+          <p>Ask a colleague for a closer photo square to the face. Keep its own approach ID.</p>
+          <button id="sample" class="outline">Download three observations</button>
+        </div>
+      </div>
+    </details>
+    <article id="reader" aria-labelledby="reader-title">
+      <div class="result-head"><h2 id="reader-title">A second pair of eyes</h2><button class="outline" id="save">Save comparison</button></div>
+      <p id="manual">The public exercise works by eye. To try the same two images with Nemotron 3.5 Super VL, <a href="https://github.com/clagradi/arrow-witness#photo-reader" target="_blank" rel="noopener noreferrer">start the local Nebius reader</a>.</p>
+      <div id="connected" hidden>
+        <p id="disclosure">Each press sends one full medium-resolution photo and “Ocean Path” through your local server to Nebius Token Factory. This may incur a charge. Your answers, the catalog pin and the other photograph stay here.</p>
+        <div class="reads">
+          <div><button id="ask-0" class="outline" aria-describedby="disclosure">Ask Nebius about A</button><p role="status" id="reply-0"></p></div>
+          <div><button id="ask-1" class="outline" aria-describedby="disclosure">Ask Nebius about B</button><p role="status" id="reply-1"></p></div>
+        </div>
+        <p role="status" id="model-effect"></p>
+      </div>
+    </article>
+  </section>
+  <details id="survey">
+    <summary>Check your own survey</summary>
+    <div class="survey-body">
+      <p>Find repeated coordinates for the same destination. This runs on your device. Your JSON stays in this tab.</p>
+      <label for="sheet">Observation sheet · JSON v1</label>
+      <textarea id="sheet" rows="8" maxlength="262144" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="limits"></textarea>
+      <p id="limits" class="fine">Up to 256 observations and 256 KiB. Use left, straight, right or back. An empty arrow list means unreadable.</p>
+      <div class="actions">
+        <button class="primary" id="audit">Check sheet</button>
+        <button class="outline" id="file-open">Open JSON file</button>
+        <input type="file" id="sheet-file" accept=".json,application/json" hidden>
+        <button class="subtle" id="example">Use an example</button>
+      </div>
+      <p role="alert" id="problem"></p>
+      <div id="checked" hidden>
+        <h3 id="sheet-result" tabindex="-1"></h3>
+        <p id="totals"></p>
+        <div id="clusters"></div>
+        <button class="outline" id="save-sheet">Save audit with coordinates</button>
+      </div>
+    </div>
+  </details>
+  <details id="sources"><summary>Photographs and limits</summary>
+    <div class="credits">
+      <p>All photographs by Aislinn Gara Grady, National Park Service, public domain. The links open the original NPGallery records.</p>
+      <ul id="photo-links"></ul>
+      <p>Check the location fields on all three records. The shared coordinates describe catalog entries. We did not measure the camera positions or visit the site.</p>
+      <p>The <a href="https://www.nps.gov/places/sand-beach.htm" target="_blank" rel="noopener noreferrer">park’s Sand Beach guide</a> describes 51 steps on one approach to Ocean Path. Check stairs and alternatives on site. This exercise cannot certify an accessible route.</p>
+    </div>
+  </details>
+</main>
+<footer class="wrap"><p>Use a separate ID for each approach. Verify routes in person.</p><a href="https://github.com/clagradi/arrow-witness/blob/main/docs/acadia.md" target="_blank" rel="noopener noreferrer">Method &amp; sources ↗</a></footer>
+</body>
+</html>
