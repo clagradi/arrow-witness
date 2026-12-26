@@ -42,3 +42,37 @@ export function rechecks(plan, readings) {
   }
   return suggestions.sort((a, b) => b.swing - a.swing || b.gain - a.gain || (a.node < b.node ? -1 : a.node > b.node ? 1 : 0));
 }
+
+// Audit only after an observer commits. A shorter or more successful walk is
+// never evidence that a reader actually saw a particular arrow.
+export function readingImpact(plan, readings, event) {
+  const { node, from, withoutHints, beforeRequest, draft, to } = event;
+  if (node === plan.goal || !plan.nodes.some(n => n.id === node)) throw new TypeError('Expected a sign approach.');
+  const variants = [];
+  function include(source, arrows) {
+    const observation = Object.fromEntries([...Object.entries(readings), [node, arrows]]);
+    const { routes, summary } = audit(plan, observation);
+    const ordered = ARROWS.filter(a => arrows.includes(a));
+    const known = variants.find(v => v.arrows.join() === ordered.join());
+    if (known) {
+      if (source !== 'selection') known.sources.push(source);
+      return;
+    }
+    variants.push({
+      sources: [source], arrows: ordered, passed: summary.passed,
+      walks: routes.map(({id, ok, reason, path, arrows, at}) =>
+        ({id, ok, reason, path, arrows, ...(at !== undefined ? {at} : {})})),
+    });
+  }
+  include('earlier', from);
+  if (withoutHints !== undefined) include('blind', withoutHints);
+  // An untouched new upload has no choices. It is not a recorded abstention.
+  if (beforeRequest?.length) include('selection', beforeRequest);
+  if (draft) include('model', draft.arrows);
+  include('saved', to);
+  if (variants.length < 2) return null;
+  const affected = plan.starts.filter((_, i) =>
+    variants.some(v => v.walks[i].ok !== variants[0].walks[i].ok)
+  ).map(start => start.id);
+  return { node, affected, variants };
+}
