@@ -61,8 +61,15 @@ aside{border-top:1px solid var(--border);margin-top:22px;padding-top:16px}
 .line:last-child{border-radius:0 0 8px 8px}
 .line:only-child{border-radius:8px}
 .line strong{color:var(--ink);text-align:right}
-#replay{margin:14px 0}
-#replay summary{cursor:pointer;line-height:1.4;padding:10px 0;color:var(--green);font-weight:660;font-size:.95rem}
+#replay{margin:14px 0 0}
+#ocr{margin:0 0 14px}
+#ocr[open]{padding-bottom:6px}
+#ocr-words{padding:0;margin:6px 0;list-style:none}
+#ocr-words li{display:flex;align-items:baseline;gap:12px;border-left:3px solid var(--green);padding:6px 10px;background:#fff;margin-bottom:3px}
+#ocr-words span{font:500 .76rem Plex,monospace;white-space:nowrap;color:var(--muted)}
+#ocr-words strong{font:500 .86rem/1.45 Plex,monospace;overflow-wrap:anywhere}
+#ocr-limit{margin-bottom:5px}
+#replay summary,#ocr summary{cursor:pointer;line-height:1.4;padding:10px 0;color:var(--green);font-weight:660;font-size:.95rem}
 #replay .i{margin:0 5px}
 #compare{margin:11px 0}
 #consequence{font-size:.91rem;line-height:1.42}
