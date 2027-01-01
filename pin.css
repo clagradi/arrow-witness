@@ -173,6 +173,7 @@ footer a{font-weight:655}
   .token svg{width:16px;height:16px}footer{display:block}footer p{margin-bottom:13px}
 }
 @media(max-width:450px){
+  .navlinks a:last-child{display:none}
   .navlinks a:first-child{display:none}.photo-tools{padding-inline:9px}.caption{max-width:165px}.caption b{width:24px;height:26px}
   .zoom{padding:8px 6px;font-size:.85rem}.choice{padding:7px 2px;font-size:.87rem}
 }

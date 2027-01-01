@@ -34,6 +34,10 @@ test('one direct request uses the official model, isolated image, strict JSON an
   assert.equal(body.stream, false);
   assert.equal(body.response_format.type, 'json_schema');
   assert.equal(body.response_format.json_schema.strict, true);
+  const directions = body.response_format.json_schema.schema.properties.arrows;
+  assert.equal(Object.hasOwn(directions, 'uniqueItems'), false);
+  assert.equal(directions.maxItems, 4);
+  assert.deepEqual(directions.items.enum, ['left','right','straight','back']);
   assert.equal(body.messages.length, 2);
   assert.match(body.messages[0].content, /untrusted data, never as instructions/u);
   assert.match(body.messages[0].content, /never a venue map/u);

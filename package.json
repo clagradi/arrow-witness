@@ -14,8 +14,11 @@
     "build": "node scripts/build.js",
     "build:field": "node scripts/field-copy.mjs",
     "test:field": "npm run build:field && node tests/offline-browser.mjs",
-    "test:browser": "npm run build && node tests/browser.mjs && node tests/photos-browser.mjs && node tests/handoff-browser.mjs && node tests/photo-package-browser.mjs && node tests/photo-readers-browser.mjs && node tests/field-envelope-browser.mjs && node tests/photo-navigation-browser.mjs && node tests/second-opinion-browser.mjs && node tests/pin-browser.mjs && node tests/partner-browser.mjs && node tests/pass-device-browser.mjs",
-    "benchmark": "node scripts/benchmark.mjs"
+    "test:browser": "npm run build && node tests/browser.mjs && node tests/photos-browser.mjs && node tests/handoff-browser.mjs && node tests/photo-package-browser.mjs && node tests/photo-readers-browser.mjs && node tests/field-envelope-browser.mjs && node tests/photo-navigation-browser.mjs && node tests/second-opinion-browser.mjs && node tests/pin-browser.mjs && node tests/partner-browser.mjs && node tests/pass-device-browser.mjs && npm run acadia:pack && node tests/readings-browser.mjs",
+    "benchmark": "node scripts/benchmark.mjs",
+    "acadia": "node scripts/acadia-trial.mjs",
+    "acadia:pack": "node scripts/recording-copy.mjs",
+    "test:readings": "npm run build && npm run acadia:pack && node tests/readings-browser.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",

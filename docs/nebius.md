@@ -13,11 +13,19 @@ Official sources checked on 2026-12-25:
 - [Structured output](https://docs.tokenfactory.nebius.com/ai-models-inference/json): JSON schema request shape.
 - [Chat completion reference](https://docs.tokenfactory.nebius.com/api-reference/inference/create-chat-completion): request, completion, reasoning and token-limit fields.
 
-This integration was verified with unit tests and a fake provider transport.
-**No paid inference, real credential, account access, or live image-reading
-accuracy check was performed.** Catalog availability does not prove that a
-particular account has credits or access. The first deliberate live request may
-reveal provider-specific compatibility or availability errors; those fail clearly.
+On 1 January 2027 the production adapter completed [six direct readings of
+three public photos](acadia.md#six-readings-of-ocean-path) using promotional
+credits. A first compatibility check caught something the simulated tests
+missed. A schema containing `uniqueItems` returned HTTP 400. The request now
+omits that keyword and the local validator still rejects duplicate directions.
+The recorded exercise shows the accepted drafts and token counts. A blank
+direction requires review. It can reflect a model abstention or a failed
+target or readability check.
+
+On the public site [inspect the six recordings](https://clagradi.github.io/arrow-witness/readings.html)
+without an account. When running locally with a server key, **Read full photo**
+and **Read detail** each send one of the verified inputs with the original
+target. A fresh reply appears separately and never overwrites the recording.
 
 ## Run locally
 
@@ -141,7 +149,8 @@ local HTTP `Origin`; cross-site fetch metadata is rejected. There are no CORS
 allowances. Normal app requests should use relative paths. For an explicit local
 CLI request, supply the same Origin header as the app.
 
-Only `/`, `/index.html`, `/app.js`, `/styles.css`, `/designer.css`, `/photos.html`, `/photos.css`, `/src/*.js` excluding
+Only `/`, `/index.html`, `/app.js`, `/styles.css`, `/designer.css`, `/photos.html`, `/photos.css`,
+`/pin.html`, `/pin.css`, `/readings.html`, `/readings.css`, `/src/*.js` excluding
 `nebius.js` (case-insensitive), and supported static files under `/public/` are
 served. Traversal, encoded paths, hidden path segments, symlinks, directory
 listings and private repository directories are excluded. API responses use
@@ -152,7 +161,8 @@ bodies or credentials. A local startup message contains only the loopback URL.
 ## Reproduce the checks
 
 ```sh
-node --test tests/nebius.test.js
+node --test tests/nebius.test.js tests/acadia-trial.test.js tests/acadia-evidence.test.js
+npm run test:readings
 ```
 
 All inference transports in these tests are fake. HTTP tests connect only to an

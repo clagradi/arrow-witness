@@ -1,0 +1,114 @@
+{
+  "version": 1,
+  "provider": "Nebius Token Factory",
+  "model": "nvidia/Nemotron-3.5-Super-VL",
+  "target": "Ocean Path",
+  "source": "Recorded drafts returned by the direct adapter on 1 January 2027. Each reading used one image and a target. Blank lists require review.",
+  "limits": "Three public photos, one request per framing. No accuracy or route claim. Recordings were prepared by the project author and are not signed by the provider.",
+  "runs": [
+    {
+      "view": "full",
+      "startedUTC": "2027-01-01T10:34:53.847Z",
+      "readings": [
+        {
+          "id": "path",
+          "sha256": "7e922412c8c144edc83f7682b7e2ee27398f71fa885a6e3527ad75d43e7b50d6",
+          "bytes": 846596,
+          "draft": [],
+          "usage": {
+            "input": 1827,
+            "output": 66
+          },
+          "elapsedMs": 2124
+        },
+        {
+          "id": "upper",
+          "sha256": "d419bb1304b7df7f609afc0520e50f401c673baecf72648e12278d050fe9efd0",
+          "bytes": 941440,
+          "draft": [],
+          "usage": {
+            "input": 1827,
+            "output": 70
+          },
+          "elapsedMs": 2111
+        },
+        {
+          "id": "lower",
+          "sha256": "4cace717c011f72d67a239c4279c91699fe6c0ed1b16092ef31f6a1ed973b034",
+          "bytes": 574431,
+          "draft": [],
+          "usage": {
+            "input": 1827,
+            "output": 68
+          },
+          "elapsedMs": 1742
+        }
+      ]
+    },
+    {
+      "view": "post",
+      "startedUTC": "2027-01-01T10:37:34.209Z",
+      "readings": [
+        {
+          "id": "path",
+          "sha256": "48d10d8d83cc12877033751d6c076ac035912bf3cb1d44c465d096c25727d2d3",
+          "bytes": 169897,
+          "draft": [],
+          "usage": {
+            "input": 1131,
+            "output": 64
+          },
+          "elapsedMs": 1224,
+          "sourceSha256": "7e922412c8c144edc83f7682b7e2ee27398f71fa885a6e3527ad75d43e7b50d6",
+          "rectangle": [
+            604,
+            311,
+            310,
+            294
+          ],
+          "scale": 3
+        },
+        {
+          "id": "upper",
+          "sha256": "35a271f25f96d70b63df7966da2423b327f3e59587ffafe2b9315be9f45086c5",
+          "bytes": 163390,
+          "draft": [
+            "right"
+          ],
+          "usage": {
+            "input": 993,
+            "output": 87
+          },
+          "elapsedMs": 1464,
+          "sourceSha256": "d419bb1304b7df7f609afc0520e50f401c673baecf72648e12278d050fe9efd0",
+          "rectangle": [
+            454,
+            433,
+            284,
+            271
+          ],
+          "scale": 3
+        },
+        {
+          "id": "lower",
+          "sha256": "c4e21b731f616b71b5a4251c9d66fdda8ec0f5b4c1b0d5084c653e2a2e7791f9",
+          "bytes": 93606,
+          "draft": [],
+          "usage": {
+            "input": 1074,
+            "output": 70
+          },
+          "elapsedMs": 1237,
+          "sourceSha256": "4cace717c011f72d67a239c4279c91699fe6c0ed1b16092ef31f6a1ed973b034",
+          "rectangle": [
+            441,
+            670,
+            280,
+            300
+          ],
+          "scale": 3
+        }
+      ]
+    }
+  ]
+}

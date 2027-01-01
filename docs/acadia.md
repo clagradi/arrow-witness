@@ -89,9 +89,52 @@ Grouping requires equal coordinates **as JavaScript numbers** and an equal desti
 
 For the optional model, follow the [local reader setup](../README.md#photo-reader) and open [the local exercise](http://127.0.0.1:4451/pin.html). Lock both choices. Each press asks Nebius Token Factory for a single independent Nemotron 3.5 Super VL reading. Provider usage can cost money. A request contains the destination and one complete verified medium JPEG. Neither the detail viewport nor your observation, the pin or the other post enters the prompt. The higher-resolution files are only used by the viewer. The app does not ask a model to merge data, infer a route or review your own survey.
 
-You can request A and B in either order. The comparison identifies missing readings and differences without replacing your observations. The saved comparison records separate responses, public photo hashes, provider and model identifiers, and the three hypothetical imports. The model transcript, visual explanation and photo bytes stay out of the report. A reset discards drafts and cancels outstanding work in the client. A request already delivered to a provider may still be billed. The browser test uses a simulated transport. No live Nebius result is claimed here.
+You can request A and B in either order. The comparison identifies missing readings and differences without replacing your observations. The saved comparison records separate responses, public photo hashes, provider and model identifiers, and the three hypothetical imports. The model transcript, visual explanation and photo bytes stay out of the report. A reset discards drafts and cancels outstanding work in the client. A request already delivered to a provider may still be billed. The browser test uses a simulated transport. The separate experiment below used the direct production adapter.
 
 As a lexical control, Apple Vision revision 3 returned zero text observations on each of the three full medium JPEGs. We ran C and B once, then added A in a separate run with identical settings. Accurate mode, English and German, one best candidate, no vocabulary, language correction, resizing, crop or text hints. See the [original observation lists and settings](acadia-ocr.json). This small result measures text extraction alone. It says nothing about arrow recognition or relative model performance.
+
+## Six readings of Ocean Path
+
+[Open the comparison](https://clagradi.github.io/arrow-witness/readings.html) or inspect the [recorded inputs and drafts](../public/acadia-trial.json). The comparison starts on B. Try A, add the editor's reading and then include C. You can do all three steps offline in the standalone file.
+
+On 1 January 2027 the project author ran the three medium NPS photographs through `nvidia/Nemotron-3.5-Super-VL` directly on Nebius Token Factory. Each request contained one image, the target “Ocean Path” and the same instructions. The model saw no editor answer, prior result, annotated rectangle, map or other sign. Two configuration attempts failed before the six completed readings. The provider rejected the schema keyword `uniqueItems`. Uniqueness is still enforced locally.
+
+| Post | Full photo | Post detail | Editor's reading |
+| --- | --- | --- | --- |
+| A · Beach overlook | No direction | No direction | Ahead |
+| B · Top of the stairs | No direction | Right | Right |
+| C · Foot of the stairs | No direction | No direction | Unclear |
+| Input / output tokens | 5,481 / 204 | 3,198 / 221 | |
+
+These are the directions **retained by the adapter**. It clears an answer when the model flags an unreadable sign, fails to associate a row with the target, or returns text that lacks the destination. A blank is a request for review. A failed request never counts as a blank. The app retained no raw response text, so we cannot distinguish the reasons for any individual blank.
+
+The detail run recovered B using 2,283 fewer input tokens over the three calls. Its other agreement with the editor is the blank for C. A still needs a reader. Taking the editor's A and the detail draft for B, a union would add a right turn to A and an ahead arrow to B. The [grouping logic](../src/pin-audit.js) keeps the approaches separate. Including C puts the decision back on hold.
+
+The full run came first. We then used the existing Post view rectangles from [the earlier viewer](https://github.com/clagradi/arrow-witness/blob/8b49e9a/src/acadia.js), enlarged threefold with Lanczos, and encoded them as JPEG. The new framing changes size, context and encoding together. One reading per condition on three photos cannot isolate the cause or establish general accuracy. An editor interpretation is no substitute for visiting the site.
+
+### Check the recording offline
+
+After installing the development dependencies, run the following in the project directory.
+
+```sh
+npm run acadia
+npm run acadia -- --post
+npm run acadia:pack
+npm run test:readings
+```
+
+The first two commands validate the inputs and write fresh, unscored files under `test-results/`. The third verifies the six images and builds `field-copy/Arrow-Witness-evidence.html`. The fourth checks the same decision in Chromium and WebKit and substitutes a changed image to ensure the comparison stops. All four commands work without a key. The recording is pinned by SHA-256 in [acadia-evidence.js](../src/acadia-evidence.js). The hash checks local consistency, without authenticating the provider. To compare the three encoded details byte for byte with their source rectangles, run `npm run acadia:pack -- --regenerate` with FFmpeg. Different encoder builds can produce different bytes.
+
+### Request a new sample
+
+These commands spend provider credits. Set `NEBIUS_API_KEY` privately in the process environment only if you intend to run them. Each command allows up to three requests, stops at the first failure and never retries. The script calls the same [server-side reader](../src/nebius.js) with a 30-second timeout, waits 11 seconds between requests and stores only an allowlisted result in a new local directory. Reruns can differ. The recording on this page is never replaced.
+
+```sh
+npm run acadia -- --live --max-requests=3
+npm run acadia -- --post --live --max-requests=3
+```
+
+Alternatively, open [the local comparison](http://127.0.0.1:4451/readings.html) with the [local server configured](nebius.md#run-locally). Request just one frame. Fresh drafts appear separately from the saved evidence.
 
 ## Public source files
 

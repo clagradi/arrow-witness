@@ -125,7 +125,9 @@ const SCHEMA = {
   schema: {
     type: 'object', additionalProperties: false,
     properties: {
-      arrows: { type: 'array', items: { type: 'string', enum: ARROWS }, maxItems: 4, uniqueItems: true },
+      // Token Factory rejects uniqueItems with HTTP 400. extract() still
+      // rejects a repeated direction before a draft can reach the reviewer.
+      arrows: { type: 'array', items: { type: 'string', enum: ARROWS }, maxItems: 4 },
       evidence: { type: 'string', minLength: 1, maxLength: 240 },
       text: { type: 'string', maxLength: 300 },
       readable: { type: 'boolean' }, targetMatched: { type: 'boolean' },
@@ -156,6 +158,23 @@ async function boundedJSON(response) {
     }
     return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(Buffer.concat(parts)));
   } finally { reader.releaseLock(); }
+}
+
+// A rejected request may echo submitted data. Record only known field names
+// and validation categories in the local trial, never the provider's raw text.
+async function rejectedFields(response) {
+  const allowed = ['reasoning_effort', 'reasoning', 'none', 'enable_thinking', 'store', 'stream',
+    'uniqueItems', 'minLength', 'maxLength', 'maxItems', 'temperature', 'model', 'json_schema',
+    'response_format', 'structured_outputs', 'unsupported', 'additionalProperties', 'schema',
+    'image_url', 'image', 'max_tokens', 'max_completion_tokens', 'strict', 'invalid', 'unavailable'];
+  try {
+    const body = await boundedJSON(response);
+    const error = body?.error ?? body;
+    const terms = [error?.param, error?.code, error?.type, error?.message, error?.detail,
+      typeof error === 'string' ? error : null].filter(v => typeof v === 'string').join(' ')
+      .toLowerCase().split(/[^_a-z0-9]+/u);
+    return allowed.filter(k => terms.includes(k.toLowerCase()));
+  } catch { return []; }
 }
 
 function extract(payload, target) {
@@ -192,7 +211,7 @@ export function createNebiusReader({ apiKey = process.env.NEBIUS_API_KEY, fetchI
   const ready = key.length > 0 && key.length <= 4096 && !/[\s\u0000-\u001f\u007f]/u.test(key);
   return {
     ready,
-    async read(input, { signal } = {}) {
+    async read(input, { signal, includeUsage = false } = {}) {
       const valid = validateReadInput(input);
       if (!ready) throw new ReadError(503, 'not-configured', 'Set NEBIUS_API_KEY on the local server to enable photo reading.');
       const timeout = AbortSignal.timeout(timeoutMs);
@@ -215,15 +234,29 @@ export function createNebiusReader({ apiKey = process.env.NEBIUS_API_KEY, fetchI
           }),
         });
         if (!response.ok) {
+          if (response.status === 400 || response.status === 422) {
+            const failure = new ReadError(502, 'provider-input', 'Nebius rejected the request. Check the image and supported model options before another attempt.');
+            if (includeUsage) failure.rejected = { status: response.status, fields: await rejectedFields(response) };
+            else await response.body?.cancel();
+            throw failure;
+          }
           await response.body?.cancel();
-          if (response.status === 400 || response.status === 422) throw new ReadError(502, 'provider-input', 'Nebius rejected the request. Check the image and supported model options before another attempt.');
           if (response.status === 429) throw new ReadError(429, 'provider-rate-limit', 'Nebius rate limit reached. Try later.');
           if (response.status === 402) throw new ReadError(503, 'provider-budget', 'Nebius account credit or budget is unavailable.');
           if (response.status === 401 || response.status === 403) throw new ReadError(502, 'provider-auth', 'Nebius rejected the server credential.');
           if (response.status === 404) throw new ReadError(502, 'model-unavailable', 'The required Nebius model is unavailable.');
           throw new ReadError(502, 'provider-error', 'Nebius could not complete this reading.');
         }
-        return extract(await boundedJSON(response), valid.target);
+        const payload = await boundedJSON(response);
+        const reading = extract(payload, valid.target);
+        // Opt in from a local experiment only. Never return arbitrary provider
+        // metadata or treat an unreported token count as zero consumption.
+        if (includeUsage) {
+          const { prompt_tokens: input, completion_tokens: output } = payload.usage ?? {};
+          reading.usage = Number.isSafeInteger(input) && input > 0 &&
+            Number.isSafeInteger(output) && output > 0 ? { input, output } : null;
+        }
+        return reading;
       } catch (error) {
         if (timeout.aborted) throw new ReadError(504, 'provider-timeout', 'Nebius reading timed out; no automatic retry was made.');
         if (signal?.aborted) throw new ReadError(499, 'cancelled', 'Reading cancelled.');

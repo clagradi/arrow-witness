@@ -2,6 +2,10 @@
 
 A temporary venue can have perfectly legible signs and still send visitors in circles. Check the walk, identify which photograph deserves a second look, and test a change before printing anything.
 
+[Watch the 100-second demo with English captions](https://youtu.be/i7k6u3Y6b_U) · [Jump to the six recorded results](https://youtu.be/i7k6u3Y6b_U?t=61)
+
+**[Inspect six recorded Nebius readings](https://clagradi.github.io/arrow-witness/readings.html).** On three public photos of Ocean Path, the app kept no direction from the full frames. Give it a closer view of the same posts and one right turn survives. Try the editor's reading for A. Merging A and B would now add two turns the signs never offered. Include the worn third post and the decision goes back on hold. The replay works without a key. [Images, token counts and method](docs/acadia.md#six-readings-of-ocean-path).
+
 [Walk the public demo](https://clagradi.github.io/arrow-witness/) · [Read a real sign](https://clagradi.github.io/arrow-witness/photos.html) · [Check a repeated pin](https://clagradi.github.io/arrow-witness/pin.html) · [Run the image reader](#photo-reader) · [See the method](docs/graph.md)
 
 ![An observed walk returns to the ticket desk at Pier 09. The sign at the east junction points right.](docs/observed.png)
@@ -96,7 +100,7 @@ npm start
 
 Open [the local server](http://127.0.0.1:4451/). To enable inference, set `NEBIUS_API_KEY` privately in the server process environment before starting. Never put a key into the website, repository or a shared terminal transcript. Open **Inspect reading**, choose an example or a cropped photo, then choose **Send to Nebius**. Each request may incur a charge. Review the draft, select all plausible arrows and confirm. Nothing is sent on page load. Avoid faces and personal data. [Provider setup, limits and failure handling](docs/nebius.md).
 
-**Verification scope.** The direct adapter has been exercised with simulated provider responses. No live Nebius accuracy result is claimed. The illustrated venue signs are synthetic. The four single-photo exercises and three Acadia images use public, independently sourced photographs. Confirm real distances, surfaces, clearances and routes with venue staff. The app checks supplied stair flags only. Never use it to certify accessibility or direct emergency travel.
+**Verification scope.** On 1 January 2027 the direct adapter completed six live readings on three public Acadia photos, once per framing. [Recorded drafts](public/acadia-trial.json) show the directions accepted after the local checks. The sample is too small to estimate model accuracy. Automated tests use simulated responses. The illustrated venue signs are synthetic. The four single-photo exercises and three Acadia images use public, independently sourced photographs. Confirm real distances, surfaces, clearances and routes with venue staff. The app checks supplied stair flags only. Never use it to certify accessibility or direct emergency travel.
 
 ## How a proposed correction earns its label
 
@@ -113,10 +117,14 @@ npx playwright install chromium webkit
 npm test
 npm run test:browser
 npm run test:field
+npm run acadia
+npm run acadia -- --post
 npm run benchmark -- --sheet
 ```
 
 The [benchmark](docs/benchmark.md) renders twelve public fixtures and leaves model metrics empty by default. Live scoring is opt-in and requires a separate request cap. The browser check serves the static build and a local test endpoint, checks keyboard and phone layouts with axe, prints the checklist, and tests review, cancellation and exports. The graph tests compare the solver against exhaustive small cases.
+
+Run `npm run acadia:pack` to make the self-contained `field-copy/Arrow-Witness-evidence.html`. It includes all six verified inputs, the recorded readings, the decision exercise and licenses. No local server, network or API key is required to use it.
 
 ## Related work and credits
 
