@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172d31">
+  <meta name="referrer" content="no-referrer">
+  <title>Six readings of Ocean Path · Arrow Witness</title>
+  <meta name="description" content="Compare six recorded Nemotron drafts on three public Acadia photographs. Inspect the framing and decide when to keep two sign records separate.">
+  <link rel="icon" href="./public/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./readings.css">
+  <script type="module" src="./src/recorded-view.js"></script>
+</head>
+<body>
+<a class="skip" href="#work">Skip to the comparison</a>
+<header><nav class="wrap" aria-label="Workspace">
+  <a class="brand" href="./"><img width="34" height="34" alt="" src="./public/mark.svg">Arrow Witness</a>
+  <a class="try" href="./pin.html">Read the signs yourself</a>
+</nav></header>
+<main id="work" class="wrap">
+  <div class="lead">
+    <h1>Which way to Ocean Path?</h1>
+    <p>NVIDIA Nemotron read three photos twice on Nebius Token Factory. Compare the full image with a closer view of the same post.</p>
+  </div>
+  <noscript>Enable JavaScript to inspect the recorded results.</noscript>
+  <p id="load-status" role="status">Checking the six recorded inputs…</p>
+  <div id="bench" hidden>
+    <div id="selector" role="group" aria-label="Choose a sign"></div>
+    <div id="frames">
+      <figure>
+        <div class="photo">
+          <svg id="original" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="frame-alt" preserveAspectRatio="xMidYMid meet">
+            <title id="frame-alt">Full photograph</title>
+            <image id="wide"></image>
+            <rect id="crop-box" fill="none" stroke="#ffdc4c" stroke-width="3" vector-effect="non-scaling-stroke"></rect>
+          </svg>
+        </div>
+        <figcaption><span>Full photo</span><strong id="wide-answer"></strong></figcaption>
+      </figure>
+      <figure>
+        <div class="photo detail"><img id="detail" alt=""></div>
+        <figcaption><span>Post detail</span><strong id="detail-answer"></strong></figcaption>
+      </figure>
+    </div>
+    <section class="finding" aria-live="polite" aria-atomic="true" aria-labelledby="finding-title">
+      <h2 id="finding-title"></h2>
+      <p id="finding-copy"></p>
+    </section>
+    <p class="caption"><span>Recorded on 1 January 2027. The yellow frame shows the crop and was never sent to the model.</span> <a id="nps" target="_blank" rel="noopener noreferrer">NPS source photo</a></p>
+    <section id="decision" aria-labelledby="queue-title">
+      <div>
+        <h2 id="queue-title">Can the records be merged?</h2>
+        <p>All three photographs share a catalog pin. Start with the detail drafts for A and B. Try adding the editor’s reading for A, then include C.</p>
+        <div class="switches">
+          <label><input id="human" type="checkbox"> Use the editor’s reading for A</label>
+          <label><input id="third" type="checkbox"> Include the worn post C</label>
+        </div>
+      </div>
+      <div id="decision-result" aria-live="polite" aria-atomic="true">
+        <p id="approaches"></p>
+        <h3 id="outcome"></h3>
+        <p id="consequence"></p>
+      </div>
+    </section>
+    <section id="live" hidden aria-labelledby="live-header">
+      <h2 id="live-header">Request a fresh draft</h2>
+      <p id="notice">Each press sends one verified JPEG and “Ocean Path” through this local server to Nebius. A call may cost credits. New drafts stay separate from the recorded results.</p>
+      <div class="live-buttons">
+        <button id="now-full" aria-describedby="notice">Read full photo</button>
+        <button id="now-post" aria-describedby="notice">Read detail</button>
+      </div>
+      <p id="fresh" role="status"></p>
+    </section>
+    <details id="method">
+      <summary>What the six readings show</summary>
+      <p>The adapter kept no direction from any full frame. With the post isolated, it returned a right turn for B. It left A and C open. The editor also left C open, so one of the two agreements on the detail run is an abstention.</p>
+      <table>
+        <caption>Recorded drafts for Ocean Path</caption>
+        <thead><tr><th scope="col">Post</th><th scope="col">Full</th><th scope="col">Detail</th><th scope="col">Editor</th></tr></thead>
+        <tbody id="results"></tbody>
+      </table>
+      <p id="tokens"></p>
+      <p>Each direct request to <code>nvidia/Nemotron-3.5-Super-VL</code> used one JPEG, the same instructions and the destination. The model received no reader choices or map. The second run used the existing Post rectangles enlarged threefold. Framing and scale changed together.</p>
+      <p>These are the app’s accepted directions after label and readability checks. A blank may reflect either an uncertain model or a rejected association. We kept no raw provider text. The records come from the project team. File hashes confirm which images were used, without authenticating the provider.</p>
+      <p>Three photos cannot establish accuracy. A catalog pin cannot establish a walk. This exercise gives no routing advice.</p>
+      <div class="links"><a id="receipt" download="acadia-trial.json">Save the six readings (JSON)</a><a href="https://github.com/clagradi/arrow-witness/blob/main/docs/acadia.md" target="_blank" rel="noopener noreferrer">Reproduce the test</a></div>
+    </details>
+  </div>
+</main>
+<footer class="wrap">Sand Beach, Acadia National Park. Photographs by Aislinn Gara Grady, National Park Service.</footer>
+</body></html>

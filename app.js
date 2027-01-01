@@ -364,6 +364,7 @@ $('scenario').onchange=e=>{
     '<p>The catalog puts both of these photos in exactly the same place. Would you put their arrows on one sign?</p>'+
     '<p>Read the posts alone or see how your choices compare with a practice partner. Your current walk stays open in this tab.</p>'+
     '<div class="acadia-links"><a href="./pin.html#second=practice" target="_blank" rel="noopener">Try a practice partner ↗</a><a href="./pin.html" target="_blank" rel="noopener">Read on my own ↗</a></div>'+
+    '<p><a href="./readings.html" target="_blank" rel="noopener">Inspect six recorded Nemotron readings</a> on the same photographs.</p>'+
     '<p class="fine">Sand Beach, Acadia National Park. Photographs by Aislinn Gara Grady, National Park Service.</p>');
   if(next>=0)return replace('Change plan',()=>openStudio(next));
   if(Number.isInteger(n)&&n>=0&&n<scenarios.length)replace('Change plan',()=>boot(pier(n),n));
